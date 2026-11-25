@@ -1,0 +1,7 @@
+/buildroot-*/
+/dl/
+/output/
+*.orig
+*.rej
+*~
+.*.swp

@@ -1,0 +1,4 @@
+# rockchip-linux/u-boot next-dev @ 1c535d65b8509f388d09e49fb6961f49fda35a1d (GitHub archive)
+# Computed locally on 2026-11-22 from the downloaded tarball. Update this together with
+# BR2_TARGET_UBOOT_CUSTOM_TARBALL_LOCATION.
+sha256  6e369de9f872f51402b10cd5eb9e086a9453cfa1a03b1dd37f85a8bdfe0d4cdb  1c535d65b8509f388d09e49fb6961f49fda35a1d.tar.gz

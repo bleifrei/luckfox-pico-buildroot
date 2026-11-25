@@ -1,0 +1,72 @@
+diff --git a/sysdrv/source/kernel/arch/arm/boot/dts/rv1106-luckfox-pico-pro-max-ipc.dtsi b/sysdrv/source/kernel/arch/arm/boot/dts/rv1106-luckfox-pico-pro-max-ipc.dtsi
+index b2e0a9c39..fc736490b 100755
+--- a/sysdrv/source/kernel/arch/arm/boot/dts/rv1106-luckfox-pico-pro-max-ipc.dtsi
++++ b/sysdrv/source/kernel/arch/arm/boot/dts/rv1106-luckfox-pico-pro-max-ipc.dtsi
+@@ -57,20 +57,6 @@ work_led: work{
+             default-state = "on";
+         };
+     };
+-
+-    // DHT11
+-    dht11_sensor {
+-        compatible = "dht11";
+-        pinctrl-names = "default";
+-        pinctrl-0 = <&gpio1_pc7>;
+-
+-        dht11@1 {
+-            gpios = <&gpio1 RK_PC7 GPIO_ACTIVE_HIGH>;
+-            label = "dht11";
+-            linux,default-trigger = "humidity";
+-        };
+-    };
+-
+ };
+
+ /***************************** AUDIO ********************************/
+@@ -370,12 +356,6 @@ spi0m0_cs0: spi0m0-cs0 {
+             rockchip,pins = <1 RK_PC0 4 &pcfg_pull_none>;
+         };
+     };
+-
+-    gpio1-pc7 {
+-        gpio1_pc7: gpio1-pc7 {
+-            rockchip,pins = <1 RK_PC7 RK_FUNC_GPIO &pcfg_pull_none>;
+-        };
+-    };
+ };
+
+
+diff --git a/sysdrv/source/kernel/arch/arm/boot/dts/rv1106g-luckfox-pico-pro-max.dts b/sysdrv/source/kernel/arch/arm/boot/dts/rv1106g-luckfox-pico-pro-max.dts
+index 7c8a3e503..681e1713f 100755
+--- a/sysdrv/source/kernel/arch/arm/boot/dts/rv1106g-luckfox-pico-pro-max.dts
++++ b/sysdrv/source/kernel/arch/arm/boot/dts/rv1106g-luckfox-pico-pro-max.dts
+@@ -107,8 +107,9 @@ fbtft@0 {
+ /**********I2C**********/
+ /* I2C3_M1 */
+ &i2c3 {
+-    status = "disabled";
++    status = "okay";
+     clock-frequency = <100000>;
++    pinctrl-0 = <&i2c3m1_xfer>;
+ };
+
+ /* I2C1_M1 */
+@@ -117,6 +118,9 @@ &i2c1 {
+     clock-frequency = <100000>;
+ };
+
++&i2c4 {
++    status = "disabled";
++};
+
+ /**********UART**********/
+ /* UART3_M1 */
+@@ -126,7 +130,7 @@ &uart3 {
+
+ /* UART4_M1 */
+ &uart4 {
+-    status = "disabled";
++    status = "okay";
+ };
+
+ /**********RTC**********/

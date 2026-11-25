@@ -1,0 +1,62 @@
+#!/bin/sh
+#
+# USB CDC ACM serial gadget on the USB-C port.
+# Board side: /dev/ttyGS0 (a getty runs on it, see /etc/inittab).
+# Host side:  /dev/ttyACM0 (Linux), COMx (Windows).
+#
+
+G=/sys/kernel/config/usb_gadget/g1
+
+serial_number() {
+	sn=$(sed -n 's/^Serial[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo 2>/dev/null)
+	[ -n "$sn" ] || sn=$(cat /etc/machine-id 2>/dev/null)
+	echo "${sn:-0123456789}"
+}
+
+start() {
+	printf "Starting USB ACM gadget: "
+	grep -q ' /sys/kernel/config configfs ' /proc/mounts ||
+		mount -t configfs none /sys/kernel/config || { echo "FAIL (configfs)"; return 1; }
+
+	udc=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+	[ -n "$udc" ] || { echo "FAIL (no UDC)"; return 1; }
+
+	if [ ! -d "$G" ]; then
+		mkdir -p "$G" || { echo "FAIL"; return 1; }
+		echo 0x1d6b > "$G/idVendor"	# Linux Foundation
+		echo 0x0104 > "$G/idProduct"	# Multifunction Composite Gadget
+		echo 0x0100 > "$G/bcdDevice"
+		echo 0x0200 > "$G/bcdUSB"
+
+		mkdir -p "$G/strings/0x409"
+		echo "Luckfox" > "$G/strings/0x409/manufacturer"
+		echo "Pico Pro/Max ($(hostname))" > "$G/strings/0x409/product"
+		serial_number > "$G/strings/0x409/serialnumber"
+
+		mkdir -p "$G/configs/c.1/strings/0x409"
+		echo "ACM" > "$G/configs/c.1/strings/0x409/configuration"
+		echo 250 > "$G/configs/c.1/MaxPower"
+
+		mkdir -p "$G/functions/acm.GS0"
+		ln -s "$G/functions/acm.GS0" "$G/configs/c.1/"
+	fi
+
+	echo "$udc" > "$G/UDC" && echo "OK" || { echo "FAIL (bind $udc)"; return 1; }
+}
+
+stop() {
+	printf "Stopping USB ACM gadget: "
+	[ -d "$G" ] || { echo "OK"; return 0; }
+	echo "" > "$G/UDC" 2>/dev/null
+	rm -f "$G/configs/c.1/acm.GS0"
+	rmdir "$G/configs/c.1/strings/0x409" "$G/configs/c.1" \
+		"$G/functions/acm.GS0" "$G/strings/0x409" "$G" 2>/dev/null
+	echo "OK"
+}
+
+case "$1" in
+	start) start ;;
+	stop) stop ;;
+	restart|reload) stop; start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

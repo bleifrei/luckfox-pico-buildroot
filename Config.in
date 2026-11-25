@@ -1,0 +1,2 @@
+# Packages local to this tree are sourced here, e.g.:
+# source "$BR2_EXTERNAL_LUCKFOX_PICO_PATH/package/rkbin/Config.in"

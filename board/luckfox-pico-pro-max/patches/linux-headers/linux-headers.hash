@@ -1,0 +1,5 @@
+# Kernel headers for the toolchain (BR2_KERNEL_HEADERS_5_10 = 5.10.257 in Buildroot 2026.02.3).
+# Buildroot 2026.02.3 has this hash in linux/before-6.17/linux.hash, but its version
+# symlink dirs only go up to 5.10.251, so linux-headers doesn't find it. That breaks
+# BR2_DOWNLOAD_FORCE_CHECK_HASHES. Line copied unchanged from that file.
+sha256  08b1fde1b563d7f5b0f429b283105b8a0e255463590e50fdce0abbc07a66f0d1  linux-5.10.257.tar.xz

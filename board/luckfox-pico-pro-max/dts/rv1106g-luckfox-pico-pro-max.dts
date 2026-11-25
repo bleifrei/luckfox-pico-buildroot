@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Luckfox Pico Pro (RV1106G2, 128 MB) / Max (RV1106G3, 256 MB), minimal.
+ *
+ * Derived from the vendor rv1106g-luckfox-pico-pro-max.dts,
+ * rv1106-luckfox-pico-pro-max-ipc.dtsi and rv1106-evb.dtsi, with the
+ * dts.diff applied, then trimmed:
+ *  - no camera (CSI/DPHY/CIF/ISP, sensors, I2C4), no NPU, RGA, RVE, MPP,
+ *    video encoder, DVBM, audio, SARADC/ADC keys, AMP/MCU, SPI display
+ *  - no DHT11 sensor (from dts.diff)
+ *  - I2C3 on M1 pins only, enabled (from dts.diff)
+ *  - UART4 on M1 pins, enabled (from dts.diff)
+ *  - spi0 kept disabled with no children
+ *  - SD card on the native SDMMC controller
+ * Only rv1106.dtsi from the rockchip-linux kernel is included.
+ * The RAM size comes from DDR init; U-Boot fixes up the memory node.
+ */
+
+/dts-v1/;
+
+#include "rv1106.dtsi"
+
+/ {
+	model = "Luckfox Pico Pro/Max";
+	compatible = "luckfox,pico-pro-max", "rockchip,rv1106";
+
+	chosen {
+		/* root= and mtdparts= come from the U-Boot env (sys_bootargs) */
+		bootargs = "console=ttyFIQ0 rootwait coherent_pool=0 quiet";
+	};
+
+	vcc_1v8: vcc-1v8 {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc_1v8";
+		regulator-always-on;
+		regulator-boot-on;
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+	};
+
+	vcc_3v3: vcc-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc_3v3";
+		regulator-always-on;
+		regulator-boot-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+	};
+
+	vdd_arm: vdd-arm {
+		compatible = "regulator-fixed";
+		regulator-name = "vdd_arm";
+		regulator-min-microvolt = <800000>;
+		regulator-max-microvolt = <1000000>;
+		regulator-init-microvolt = <900000>;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	leds: leds {
+		compatible = "gpio-leds";
+
+		work_led: work {
+			gpios = <&gpio3 RK_PC6 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "activity";
+			default-state = "on";
+		};
+	};
+
+	restart-poweroff {
+		compatible = "restart-poweroff";
+	};
+};
+
+/********** CPU / thermal **********/
+&cpu0 {
+	cpu-supply = <&vdd_arm>;
+};
+
+&tsadc {
+	status = "okay";
+};
+
+/********** Console (UART2 via FIQ debugger) **********/
+&fiq_debugger {
+	rockchip,irq-mode-enable = <1>;
+	status = "okay";
+};
+
+/********** Camera input: off (rv1106.dtsi enables the CSI host blocks) **********/
+&mipi0_csi2_hw {
+	status = "disabled";
+};
+
+&mipi1_csi2_hw {
+	status = "disabled";
+};
+
+/********** Misc SoC **********/
+&rng {
+	status = "okay";
+};
+
+&rtc {
+	status = "okay";
+};
+
+/********** Flash: SPI NAND on SFC **********/
+&sfc {
+	status = "okay";
+
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <75000000>;
+		spi-rx-bus-width = <4>;
+		spi-tx-bus-width = <1>;
+	};
+};
+
+/********** SD card (SDMMC) **********/
+&sdmmc {
+	max-freqency = <50000000>;
+	no-mmc;
+	bus-width = <4>;
+	cap-mmc-highspeed;
+	cap-sd-highspeed;
+	disable-wp;
+	cap-sdio-irq;
+	non-removable;
+	no-1-8-v;
+	supports-sdio;
+	pinctrl-names = "default";
+	pinctrl-0 = <&sdmmc0_clk &sdmmc0_cmd &sdmmc0_det &sdmmc0_bus4>;
+	status = "okay";
+};
+
+/********** Ethernet (internal 100M PHY) **********/
+&gmac {
+	status = "okay";
+};
+
+&rmii_phy {
+	bgs,increment = <0>;
+};
+
+/********** USB (device only: ACM gadget) **********/
+&u2phy {
+	status = "okay";
+};
+
+&u2phy_otg {
+	rockchip,dis-u2-susphy;
+	status = "okay";
+};
+
+&usbdrd {
+	status = "okay";
+};
+
+&usbdrd_dwc3 {
+	extcon = <&u2phy>;
+	dr_mode = "peripheral";
+	status = "okay";
+};
+
+/********** I2C **********/
+/* I2C1_M1: disabled */
+&i2c1 {
+	pinctrl-0 = <&i2c1m1_xfer>;
+	clock-frequency = <100000>;
+	status = "disabled";
+};
+
+/* I2C3_M1 (GPIO1_D3 SCL / GPIO1_D2 SDA): /dev/i2c-3 */
+&i2c3 {
+	pinctrl-0 = <&i2c3m1_xfer>;
+	clock-frequency = <100000>;
+	status = "okay";
+};
+
+/********** UART **********/
+/* UART3_M1: disabled */
+&uart3 {
+	pinctrl-0 = <&uart3m1_xfer>;
+	status = "disabled";
+};
+
+/* UART4_M1: RX=GPIO1_C4, TX=GPIO1_C5 -> /dev/ttyS4 */
+&uart4 {
+	pinctrl-0 = <&uart4m1_xfer>;
+	/delete-property/ dmas;
+	status = "okay";
+};
+
+/********** SPI **********/
+/* SPI0_M0 (GPIO1_C0..C3): disabled, no devices */
+&spi0 {
+	pinctrl-0 = <&spi0m0_clk &spi0m0_miso &spi0m0_mosi &spi0m0_cs0>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "disabled";
+};
+
+&pinctrl {
+	spi0 {
+		spi0m0_clk: spi0m0-clk {
+			rockchip,pins = <1 RK_PC1 4 &pcfg_pull_none>;
+		};
+		spi0m0_mosi: spi0m0-mosi {
+			rockchip,pins = <1 RK_PC2 6 &pcfg_pull_none>;
+		};
+		spi0m0_miso: spi0m0-miso {
+			rockchip,pins = <1 RK_PC3 6 &pcfg_pull_none>;
+		};
+		spi0m0_cs0: spi0m0-cs0 {
+			rockchip,pins = <1 RK_PC0 4 &pcfg_pull_none>;
+		};
+	};
+};

@@ -104,7 +104,7 @@ $(RKDEVELOPTOOL): $(RKDEVELOPTOOL_DIR)/$(RKDEVELOPTOOL_ASSET)
 	tar -xzf $< -C $(RKDEVELOPTOOL_DIR) --strip-components=1 \
 		$(RKDEVELOPTOOL_ASSET:.tar.gz=)/rkdeveloptool
 	chmod +x $@
-	@echo ">>> $@ ($$($@ -v 2>&1 | head -n 1 || true))"
+	@echo ">>> $@ ($(RKDEVELOPTOOL_VERSION))"
 
 # Self-contained tarball for flashing on another PC: download.bin (USB loader),
 # flash.img (whole SPI NAND, made by post-image.sh), flash.sh, FLASHING.txt and

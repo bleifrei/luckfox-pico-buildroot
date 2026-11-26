@@ -1,5 +1,5 @@
 /buildroot-*/
-/dl/
+/dl
 /output/
 *.orig
 *.rej

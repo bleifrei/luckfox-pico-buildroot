@@ -133,7 +133,7 @@ board/luckfox-pico-pro-max/
   post-image.sh               env.img + flash.img
   flash.sh / FLASHING.txt     USB flashing (copied into the flash bundle)
   rootfs-overlay/             /etc/default/dropbear, /etc/init.d/S30usbgadget, S35keepmac
-  patches/                    BR2_GLOBAL_PATCH_DIR: hashes for linux, uboot, linux-headers
+  patches/                    BR2_GLOBAL_PATCH_DIR: hashes for linux, uboot, linux-headers; kernel patches
 ```
 
 **Toolchain and system.** Cortex-A7, NEON-VFPv4, EABIhf; glibc, gcc 14.3.0, binutils 2.44, headers 6.12, no C++;
@@ -147,16 +147,17 @@ DPHY, ANDROID, exfat/jffs2/squashfs/NFS, NLS or the DMA-BUF CMA heap, and no CMA
 `linux.defconfig` overrides the base:
 - on: OTP (`NVMEM_ROCKCHIP_OTP`), ext4/vfat, IKCONFIG, `ROCKCHIP_OPP` + `PM_DEVFREQ` (6.12's cpufreq needs them);
   Winbond SPI NAND set explicitly
-- off: modules, VT, keyboard + SERIO, wireless, swap, initrd + RAM disk, debug info, gadgetfs, `I2C_GPIO`,
-  `SPI_SLAVE`, HID, `LEGACY_TIOCSTI`, `PHY_ROCKCHIP_MIPI_RX`, `OF_OVERLAY`, `ROCKCHIP_AMP`, `KSM`, `IOSCHED_BFQ`,
-  MTD vendor storage, `MTD_SPI_NOR`, `BLK_DEV_LOOP`, `IIO`, `WERROR`, GPIO/PWM regulators, power supply class,
-  firmware loader, mtdblock/ubiblock, UBIFS zlib and xattrs, cmdline block partitions, Rockchip debug procfs files,
-  and the networking/USB gadget options later vendor configs added (netfilter, WireGuard, NCM/ECM, …)
+- off: modules, VT, keyboard + SERIO, wireless, swap, initrd + RAM disk, debug info, gadgetfs, Android gadget
+  uevents, `I2C_GPIO`, `SPI_SLAVE`, HID, `LEGACY_TIOCSTI`, `PHY_ROCKCHIP_MIPI_RX`, `OF_OVERLAY`, `ROCKCHIP_AMP`,
+  `KSM`, `IOSCHED_BFQ`, MTD vendor storage, `MTD_SPI_NOR`, `BLK_DEV_LOOP`, `IIO`, `WERROR`, GPIO/PWM regulators,
+  power supply class, firmware loader, mtdblock/ubiblock, UBIFS zlib and xattrs, cmdline block partitions, Rockchip
+  debug procfs files, and the networking/USB gadget options later vendor configs added (netfilter, WireGuard,
+  NCM/ECM, …)
 - DWC3 is built peripheral-only (`USB_DWC3_GADGET`)
 
 Ported from 5.10 with the same drivers: `EXPERT` is set directly (6.12's `EMBEDDED` no longer selects it), and
-`ARM_PAN` stays off as before. One kernel patch (`patches/linux/`) stops dwmac-rk logging errors for the RMII
-clocks and RGMII delays RV1106 doesn't have. `external.mk` deletes the logo BMPs (they need Rockchip's Python 2 `bmpconvert`), then builds boot.img with the
+`ARM_PAN` stays off as before. Small kernel patches (`patches/linux/`) stop vendor drivers
+(dwmac-rk, fiq_debugger, inno-usb2 PHY) logging errors for clocks, delays and IRQs RV1106 doesn't have. `external.mk` deletes the logo BMPs (they need Rockchip's Python 2 `bmpconvert`), then builds boot.img with the
 kernel's own `make <dts>.img BOOT_ITS=boot.its` (resource.img with only the DTB, FIT via host-uboot-tools).
 
 **Device tree.** `dts/rockchip/rv1106g-luckfox-pico-pro-max.dts` (`BR2_LINUX_KERNEL_CUSTOM_DTS_DIR`, so it lands in

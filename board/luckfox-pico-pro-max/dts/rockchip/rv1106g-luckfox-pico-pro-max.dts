@@ -25,7 +25,7 @@
 
 	chosen {
 		/* root= and mtdparts= come from the U-Boot env (sys_bootargs) */
-		bootargs = "console=ttyFIQ0 rootwait coherent_pool=0 quiet";
+		bootargs = "console=ttyFIQ0 rootwait quiet";
 	};
 
 	vcc_1v8: vcc-1v8 {

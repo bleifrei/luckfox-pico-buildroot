@@ -3,13 +3,12 @@
  * Luckfox Pico Pro (RV1106G2, 128 MB) / Max (RV1106G3, 256 MB), minimal.
  *
  * Derived from the vendor rv1106g-luckfox-pico-pro-max.dts,
- * rv1106-luckfox-pico-pro-max-ipc.dtsi and rv1106-evb.dtsi, with the
- * dts.diff applied, then trimmed:
+ * rv1106-luckfox-pico-pro-max-ipc.dtsi and rv1106-evb.dtsi, trimmed:
  *  - no camera (CSI/DPHY/CIF/ISP, sensors, I2C4), no NPU, RGA, RVE, MPP,
  *    video encoder, DVBM, audio, SARADC/ADC keys, AMP/MCU, SPI display
- *  - no DHT11 sensor (from dts.diff)
- *  - I2C3 on M1 pins only, enabled (from dts.diff)
- *  - UART4 on M1 pins, enabled (from dts.diff)
+ *  - no DHT11 sensor
+ *  - I2C3 on M1 pins only, enabled
+ *  - UART4 on M1 pins, enabled
  *  - spi0 kept disabled with no children
  *  - SD card on the native SDMMC controller
  * Only rv1106.dtsi from the rockchip-linux kernel is included.

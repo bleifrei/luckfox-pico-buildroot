@@ -86,18 +86,6 @@ off); dropbear generates its host keys. Check `dmesg | grep -iE 'ubi|ubifs'` sho
 
 Config changes aren't picked up by `*-rebuild`; use `*-dirclean`. Then re-flash.
 
-## Build notes
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| `linux-.tar.xz` 404 | stale `output/.config` | wrapper re-applies a newer defconfig |
-| U-Boot `-Werror=maybe-uninitialized` | gcc 14 false positive + U-Boot's `-Werror` | `KCFLAGS=-Wno-error`; kernel `# CONFIG_WERROR is not set` |
-| `spl/u-boot-spl.bin exceeds file size limit` | extra SPI NAND vendor drivers in SPL (160 KiB SRAM) | keep Rockchip's vendor selection |
-| `cp: cannot stat …/host/share/rkbin` | dependency added too late in external.mk | explicit `$(UBOOT_TARGET_CONFIGURE): \| host-rkbin host-xz` |
-| kernel `unknown assembler invoked` | Rockchip's Python 2 `gcc-wrapper.py` | deleted in a post-patch hook (with the logo BMPs) |
-| `no mtdparts in env.img` | mkenvimage CRC bytes glued on by `strings` | flash.sh skips the CRC and splits on NULs |
-| UBI read-only on first write | loader programs 0xFF pages | `mkfs.ubifs -F` |
-
 ## Downloads
 
 Everything downloads to `dl/` (`BR2_DL_DIR` is set in the defconfig). It survives deleting `buildroot-*/` and

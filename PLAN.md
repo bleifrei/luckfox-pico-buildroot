@@ -36,7 +36,7 @@ Config.in                     sources the local packages' Config.in
 configs/luckfox_pico_pro_max_spinand_defconfig
 package/rkbin/                host-rkbin: RV1106 blobs + boot_merger (rkbin.mk, rkbin.hash)
 board/luckfox-pico-pro-max/
-  linux.defconfig             kernel config: base + kernel-defconfig.diff + decisions
+  linux.defconfig             kernel config: Luckfox base, trimmed + decisions
   uboot.config                U-Boot config: rv1106_defconfig + decisions
   busybox.config              BusyBox config: Buildroot default + decisions
   dts/rv1106g-luckfox-pico-pro-max.dts   self-contained board DTS
@@ -45,7 +45,6 @@ board/luckfox-pico-pro-max/
   flash.sh / FLASHING.txt     USB flashing (ERASE_LBA erase via patched rkdeveloptool)
   rootfs-overlay/             /etc/default/dropbear, /etc/init.d/S30usbgadget, S35keepmac
   patches/                    BR2_GLOBAL_PATCH_DIR: hashes for linux, uboot, linux-headers
-  kernel-defconfig.diff / buildroot-defconfig.diff / dts.diff   input patches (reference)
 ```
 
 ## Toolchain and system
@@ -57,8 +56,8 @@ board/luckfox-pico-pro-max/
 
 ## Kernel
 
-`rockchip-linux/kernel` `95a3ad83`, `linux.defconfig` (base + `kernel-defconfig.diff` + decisions), XZ zImage, DTB
-from the board DTS. The diff strips SCSI/UFS, WiFi, keys/touchscreen, media/V4L/ISP/sensors, DRM/display,
+`rockchip-linux/kernel` `95a3ad83`, `linux.defconfig` (Luckfox `luckfox_rv1106_linux_defconfig`, trimmed, + decisions), XZ zImage, DTB
+from the board DTS. The trim strips SCSI/UFS, WiFi, keys/touchscreen, media/V4L/ISP/sensors, DRM/display,
 RGA/RVE/DVBM, sound, USB host, fbtft/rtl8723bs, SARADC, CSI DPHY, ANDROID, ext4/vfat/exfat/jffs2/squashfs/NFS, NLS
 and the DMA-BUF CMA heap, and adds USB gadget configfs ACM.
 

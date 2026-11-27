@@ -168,8 +168,14 @@
 	status = "okay";
 };
 
+/*
+ * Device-only port: skip the OTG state machine and its BC1.2 charger detection,
+ * which takes over D+/D- mid-enumeration and makes the host reset the device
+ * again. Rockchip does the same in rv1103.dtsi and rv1106b-evb.dtsi.
+ */
 &u2phy_otg {
 	rockchip,dis-u2-susphy;
+	rockchip,vbus-always-on;
 	status = "okay";
 };
 

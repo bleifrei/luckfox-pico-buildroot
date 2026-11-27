@@ -142,30 +142,22 @@ no target filesystem tools.
 
 **Kernel.** `linux.defconfig` is Luckfox's `luckfox_rv1106_linux_defconfig`, trimmed: no SCSI/UFS, WiFi,
 keys/touchscreen, media/V4L/ISP/sensors, DRM/display, RGA/RVE/DVBM, sound, USB host, fbtft/rtl8723bs, SARADC, CSI
-DPHY, ANDROID, exfat/jffs2/squashfs/NFS, NLS or the DMA-BUF CMA heap, and no CMA reservation
-(`CMA_SIZE_MBYTES=0`); USB gadget configfs ACM added. XZ zImage. The commented "Decisions" section at the end of
-`linux.defconfig` overrides the base:
-- on: OTP (`NVMEM_ROCKCHIP_OTP`), ext4/vfat, IKCONFIG, `ROCKCHIP_OPP` + `PM_DEVFREQ` (6.12's cpufreq needs them);
-  Winbond SPI NAND set explicitly
-- off: modules, VT, keyboard + SERIO, wireless, swap, initrd + RAM disk, debug info, gadgetfs, Android gadget
-  uevents, `I2C_GPIO`, `SPI_SLAVE`, HID, `LEGACY_TIOCSTI`, `PHY_ROCKCHIP_MIPI_RX`, `OF_OVERLAY`, `ROCKCHIP_AMP`,
-  `KSM`, `IOSCHED_BFQ`, MTD vendor storage, `MTD_SPI_NOR`, `BLK_DEV_LOOP`, `IIO`, `WERROR`, GPIO/PWM regulators,
-  power supply class, firmware loader, mtdblock/ubiblock, UBIFS zlib and xattrs, cmdline block partitions, Rockchip
-  debug procfs files, and the networking/USB gadget options later vendor configs added (netfilter, WireGuard,
-  NCM/ECM, …)
-- DWC3 is built peripheral-only (`USB_DWC3_GADGET`)
+DPHY, ANDROID, exfat/jffs2/squashfs/NFS, NLS or the DMA-BUF CMA heap, and no CMA reservation (`CMA_SIZE_MBYTES=0`);
+USB gadget configfs ACM added. LZ4 zImage (several times faster to decompress than XZ, still well within the 4 MiB
+boot partition).
 
 Ported from 5.10 with the same drivers: `EXPERT` is set directly (6.12's `EMBEDDED` no longer selects it), and
-`ARM_PAN` stays off as before. Small kernel patches (`patches/linux/`) stop vendor drivers
-(dwmac-rk, fiq_debugger, inno-usb2 PHY) logging errors for clocks, delays and IRQs RV1106 doesn't have. `external.mk` deletes the logo BMPs (they need Rockchip's Python 2 `bmpconvert`), then builds boot.img with the
-kernel's own `make <dts>.img BOOT_ITS=boot.its` (resource.img with only the DTB, FIT via host-uboot-tools).
+`ARM_PAN` stays off as before. Small kernel patches (`patches/linux/`) stop vendor drivers (dwmac-rk, fiq_debugger,
+inno-usb2 PHY) logging errors for clocks, delays and IRQs RV1106 doesn't have. `external.mk` deletes the logo BMPs
+(they need Rockchip's Python 2 `bmpconvert`), then builds boot.img with the kernel's own
+`make <dts>.img BOOT_ITS=boot.its` (resource.img with only the DTB, FIT via host-uboot-tools).
 
 **Device tree.** `dts/rockchip/rv1106g-luckfox-pico-pro-max.dts` (`BR2_LINUX_KERNEL_CUSTOM_DTS_DIR`, so it lands in
 the kernel's `arch/arm/boot/dts/rockchip/`) includes only `rv1106.dtsi`. Enabled: gmac, fiq-debugger
-(UART2 console), i2c3 (M1 → `/dev/i2c-3`), sdmmc, usb (phy + dwc3, `peripheral`), rng, rtc, sfc (SPI NAND, 75 MHz
-quad read), tsadc, uart4 (M1 → `/dev/ttyS4`). I2C1/UART3/SPI0 disabled. `vdd_arm` is the board's fixed ~0.9 V
-rail (Luckfox's DTS gave it a range, which broke cpufreq), and cpufreq is capped at 1.2 GHz (408 MHz–1.2 GHz). No memory node: U-Boot fixes it up, so one
-DTB serves both boards.
+(UART2 console), i2c3 (M1 → `/dev/i2c-3`), sdmmc (SD slot, card detect, hot-plug), usb (phy + dwc3,
+`peripheral`), rng, rtc, sfc (SPI NAND, 75 MHz quad read), tsadc, uart4 (M1 → `/dev/ttyS4`). I2C1/UART3/SPI0
+disabled. `vdd_arm` is the board's fixed ~0.9 V rail (Luckfox's DTS gave it a range, which broke cpufreq), and
+cpufreq is capped at 1.2 GHz (408 MHz–1.2 GHz). No memory node: U-Boot fixes it up, so one DTB serves both boards.
 
 **U-Boot.** `uboot.config` is `rv1106_defconfig` plus `ROCKCHIP_SFC_IOMUX=y` (from `rk-sfc.config`), with
 Rockchip's SPI NAND vendor driver selection (the SPL must fit 160 KiB SRAM) and `KCFLAGS=-Wno-error`. A post-build
@@ -183,4 +175,4 @@ udhcpc; `S35keepmac` pins the MAC); dropbear `-B`; USB ACM gadget `g1` (1d6b:010
 - SPL size (160 KiB): keep Rockchip's vendor driver selection; the next lever is dropping SD boot from SPL
 - Rockchip packing runs from a Buildroot hook, outside Rockchip's own build flow
 - `-(rootfs)` in mtdparts: fixed sizes are the safe fallback
-- boot.img must stay ≤ 4 MiB (`post-image.sh` checks; ~3 MiB now)
+- boot.img must stay ≤ 4 MiB (`post-image.sh` checks; 2.2 MiB with XZ, LZ4 adds roughly a third)

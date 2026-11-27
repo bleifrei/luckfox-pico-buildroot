@@ -186,7 +186,6 @@ CONFIG_DMA_CMA=y
 CONFIG_CMA_SIZE_MBYTES=0
 CONFIG_PRINTK_TIME=y
 # CONFIG_DEBUG_MISC is not set
-CONFIG_DEBUG_FS=y
 # CONFIG_SLUB_DEBUG is not set
 # CONFIG_SCHED_DEBUG is not set
 # CONFIG_FTRACE is not set
@@ -271,8 +270,9 @@ CONFIG_USB_DWC3_GADGET=y
 # CONFIG_UBIFS_FS_ZLIB is not set
 # CONFIG_UBIFS_FS_XATTR is not set
 
-# Debug files in debugfs/procfs (the clock tree stays in debugfs clk_summary).
-# CONFIG_BLK_DEBUG_FS is not set
+# No debugfs (takes the block, clock and other debug files with it) and no
+# debug files in procfs.
+# CONFIG_DEBUG_FS is not set
 # CONFIG_COMMON_CLK_PROCFS is not set
 # CONFIG_RK_CMA_PROCFS is not set
 # CONFIG_RK_MEMBLOCK_PROCFS is not set

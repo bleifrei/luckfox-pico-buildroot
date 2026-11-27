@@ -119,6 +119,11 @@
 	status = "okay";
 };
 
+/* Hardware watchdog: S15watchdog (BusyBox) pings /dev/watchdog every 5 s, 60 s timeout */
+&wdt {
+	status = "okay";
+};
+
 /********** Flash: SPI NAND on SFC **********/
 &sfc {
 	status = "okay";

@@ -85,6 +85,7 @@ off); dropbear generates its host keys. Check `dmesg | grep -iE 'ubi|ubifs'` sho
 5. USB-C: the host sees `ttyACM0` with a login prompt
 6. `/dev/i2c-3`, `/dev/ttyS4` exist; an SD card mounts (vfat/ext4)
 7. cpufreq `scaling_available_frequencies` lists 408000–1200000; `/sys/class/thermal/thermal_zone0/temp`
+8. `pidof watchdog` returns a PID; `kill -STOP $(pidof watchdog)` resets the board within ~60 s
 
 ## Changing things
 
@@ -167,7 +168,8 @@ U-Boot's ENVF reads `mtdparts` and `sys_bootargs` from `env.img` and passes them
 
 **Rootfs.** UBI (PEB 128 KiB, sub-page 2048, LEB 0x1f000, min I/O 2048, lzo), one autoresize `rootfs` volume, made
 with `mkfs.ubifs -F`. Fastmap is off (autoresize leaves no free PEBs). getty on `ttyFIQ0`; eth0 via DHCP (ifupdown +
-udhcpc; `S35keepmac` pins the MAC); dropbear `-B`; USB ACM gadget `g1` (1d6b:0104) with a `ttyGS0` getty.
+udhcpc; `S35keepmac` pins the MAC); dropbear `-B`; USB ACM gadget `g1` (1d6b:0104) with a `ttyGS0` getty. BusyBox `watchdog` (`S15watchdog`) pings the
+hardware watchdog every 5 s, so a userspace hang resets the board after 60 s.
 
 ## Known issues
 

@@ -1,4 +1,4 @@
-# rockchip-linux/kernel develop-5.10 @ 95a3ad83f7f90e0e672b9c99b0858b4964318667 (GitHub archive)
-# Computed locally on 2026-11-22 from the downloaded tarball. Update this together with
+# rockchip-linux/kernel develop-6.12 @ 470f9dccbdc42e7b8a824d0a5c5640a10e9457d2 (GitHub archive)
+# Computed locally on 2026-11-27 from the downloaded tarball. Update this together with
 # BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION.
-sha256  20dee4ec166ccb3384912b70554c458c60c9046481d0db0eb87ce4e631538d1b  95a3ad83f7f90e0e672b9c99b0858b4964318667.tar.gz
+sha256  3b6da867142d24b7d0282763debc072992f5d3bccc8c3dd7c9e68186b0284990  470f9dccbdc42e7b8a824d0a5c5640a10e9457d2.tar.gz

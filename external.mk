@@ -44,27 +44,23 @@ endif
 
 ################################################################################
 # Kernel: build boot.img with the kernel's own Rockchip target:
-# `make <dts>.img BOOT_ITS=boot.its` runs scripts/mkimg, which makes
-# resource.img (scripts/resource_tool) and the FIT boot.img (zImage + DTB +
-# resource) with mkimage from host-uboot-tools.
+# `make <dts>.img BOOT_ITS=boot.its` builds rockchip/<dts>.dtb and zImage, then
+# runs scripts/mkimg, which makes resource.img (scripts/resource_tool) and the
+# FIT boot.img (zImage + DTB + resource) with mkimage from host-uboot-tools.
+# The DTS comes from BR2_LINUX_KERNEL_CUSTOM_DTS_DIR (board dts/rockchip/).
 ################################################################################
 ifeq ($(BR2_LINUX_KERNEL),y)
 # mkimage: linux.mk already depends on host-uboot-tools because
 # BR2_PACKAGE_HOST_UBOOT_TOOLS=y (an append here would come too late anyway).
 
-# Remove Rockchip/Android build helpers that don't work here:
-# - scripts/gcc-wrapper.py: if present, the top Makefile sets
-#   CC = gcc-wrapper.py $(CROSS_COMPILE)gcc. It's Python 2
-#   (#!/usr/bin/env python, usually absent on modern hosts, which breaks the
-#   Kconfig assembler check), and it turns every gcc warning outside its fixed
-#   allowlist into an error, regardless of CONFIG_WERROR.
-# - logo.bmp, logo_kernel.bmp: scripts/mkimg converts them with the Python 2
-#   scripts/bmpconvert and puts them into resource.img for a boot logo. There is
-#   no display, so resource.img only gets the DTB.
-define LUCKFOX_LINUX_DROP_VENDOR_HELPERS
-	rm -f $(@D)/scripts/gcc-wrapper.py $(@D)/logo.bmp $(@D)/logo_kernel.bmp
+# Remove logo.bmp and logo_kernel.bmp: scripts/mkimg converts them with the
+# Python 2 scripts/bmpconvert (#!/usr/bin/env python, usually absent on modern
+# hosts) and puts them into resource.img for a boot logo. There is no display,
+# so resource.img only gets the DTB.
+define LUCKFOX_LINUX_DROP_LOGOS
+	rm -f $(@D)/logo.bmp $(@D)/logo_kernel.bmp
 endef
-LINUX_POST_PATCH_HOOKS += LUCKFOX_LINUX_DROP_VENDOR_HELPERS
+LINUX_POST_PATCH_HOOKS += LUCKFOX_LINUX_DROP_LOGOS
 
 define LUCKFOX_LINUX_BOOT_IMG
 	rm -f $(@D)/boot.img

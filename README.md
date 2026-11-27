@@ -10,7 +10,7 @@ audio or display.
 
 ## Host requirements
 
-Linux x86_64 with ~10 GB free on a real disk, and the
+Linux x86_64 with ~14 GB free on a real disk, and the
 [Buildroot mandatory packages](https://buildroot.org/downloads/manual/manual.html#requirement-mandatory):
 `make gcc g++ patch perl python3 rsync bc cpio unzip wget file tar bzip2 gzip which sed`.
 For flashing: `make rkdeveloptool` downloads a pinned, patched `rkdeveloptool`; the flashing PC needs the
@@ -84,7 +84,7 @@ off); dropbear generates its host keys. Check `dmesg | grep -iE 'ubi|ubifs'` sho
 4. eth0 gets DHCP; `ssh root@<ip>` works
 5. USB-C: the host sees `ttyACM0` with a login prompt
 6. `/dev/i2c-3`, `/dev/ttyS4` exist; an SD card mounts (vfat/ext4)
-7. cpufreq `scaling_available_frequencies`; `/sys/class/thermal/thermal_zone0/temp`
+7. cpufreq `scaling_available_frequencies` lists 408000–1200000; `/sys/class/thermal/thermal_zone0/temp`
 
 ## Changing things
 
@@ -142,18 +142,28 @@ no target filesystem tools.
 
 **Kernel.** `linux.defconfig` is Luckfox's `luckfox_rv1106_linux_defconfig`, trimmed: no SCSI/UFS, WiFi,
 keys/touchscreen, media/V4L/ISP/sensors, DRM/display, RGA/RVE/DVBM, sound, USB host, fbtft/rtl8723bs, SARADC, CSI
-DPHY, ANDROID, exfat/jffs2/squashfs/NFS, NLS or the DMA-BUF CMA heap; USB gadget configfs ACM added. On top of that
-(the "Decisions" section at its end): OTP, ext4/vfat and IKCONFIG on; `PHY_ROCKCHIP_MIPI_RX`, `OF_OVERLAY`,
-`ROCKCHIP_AMP`, `KSM`, `MTD_SPI_NOR`, `BLK_DEV_LOOP`, `IIO`, `WERROR` off; `CMA_SIZE_MBYTES=0`. XZ zImage.
-Ported from 5.10 with the same drivers: `EXPERT` is set directly (6.12's `EMBEDDED` no longer selects it), OTP
-is `NVMEM_ROCKCHIP_OTP`, `ARM_PAN` and BFQ are off as before.
-`external.mk` deletes the logo BMPs (they need Rockchip's Python 2 `bmpconvert`), then builds boot.img with the
+DPHY, ANDROID, exfat/jffs2/squashfs/NFS, NLS or the DMA-BUF CMA heap, and no CMA reservation
+(`CMA_SIZE_MBYTES=0`); USB gadget configfs ACM added. XZ zImage. The commented "Decisions" section at the end of
+`linux.defconfig` overrides the base:
+- on: OTP (`NVMEM_ROCKCHIP_OTP`), ext4/vfat, IKCONFIG, `ROCKCHIP_OPP` + `PM_DEVFREQ` (6.12's cpufreq needs them);
+  Winbond SPI NAND set explicitly
+- off: modules, VT, keyboard + SERIO, wireless, swap, initrd + RAM disk, debug info, gadgetfs, `I2C_GPIO`,
+  `SPI_SLAVE`, HID, `LEGACY_TIOCSTI`, `PHY_ROCKCHIP_MIPI_RX`, `OF_OVERLAY`, `ROCKCHIP_AMP`, `KSM`, `IOSCHED_BFQ`,
+  MTD vendor storage, `MTD_SPI_NOR`, `BLK_DEV_LOOP`, `IIO`, `WERROR`, GPIO/PWM regulators, power supply class,
+  firmware loader, mtdblock/ubiblock, UBIFS zlib and xattrs, cmdline block partitions, Rockchip debug procfs files,
+  and the networking/USB gadget options later vendor configs added (netfilter, WireGuard, NCM/ECM, …)
+- DWC3 is built peripheral-only (`USB_DWC3_GADGET`)
+
+Ported from 5.10 with the same drivers: `EXPERT` is set directly (6.12's `EMBEDDED` no longer selects it), and
+`ARM_PAN` stays off as before. One kernel patch (`patches/linux/`) stops dwmac-rk logging errors for the RMII
+clocks and RGMII delays RV1106 doesn't have. `external.mk` deletes the logo BMPs (they need Rockchip's Python 2 `bmpconvert`), then builds boot.img with the
 kernel's own `make <dts>.img BOOT_ITS=boot.its` (resource.img with only the DTB, FIT via host-uboot-tools).
 
 **Device tree.** `dts/rockchip/rv1106g-luckfox-pico-pro-max.dts` (`BR2_LINUX_KERNEL_CUSTOM_DTS_DIR`, so it lands in
 the kernel's `arch/arm/boot/dts/rockchip/`) includes only `rv1106.dtsi`. Enabled: gmac, fiq-debugger
 (UART2 console), i2c3 (M1 → `/dev/i2c-3`), sdmmc, usb (phy + dwc3, `peripheral`), rng, rtc, sfc (SPI NAND, 75 MHz
-quad read), tsadc, uart4 (M1 → `/dev/ttyS4`). I2C1/UART3/SPI0 disabled. No memory node: U-Boot fixes it up, so one
+quad read), tsadc, uart4 (M1 → `/dev/ttyS4`). I2C1/UART3/SPI0 disabled. `vdd_arm` is the board's fixed ~0.9 V
+rail (Luckfox's DTS gave it a range, which broke cpufreq), and cpufreq is capped at 1.2 GHz (408 MHz–1.2 GHz). No memory node: U-Boot fixes it up, so one
 DTB serves both boards.
 
 **U-Boot.** `uboot.config` is `rv1106_defconfig` plus `ROCKCHIP_SFC_IOMUX=y` (from `rk-sfc.config`), with

@@ -46,12 +46,16 @@
 		regulator-max-microvolt = <3300000>;
 	};
 
+	/*
+	 * The CPU rail is fixed on the board (no PWM/PMIC control), about 0.9 V.
+	 * Luckfox's DTS gives it an 800-1000 mV range, which regulator-fixed
+	 * rejects ("variable voltages"), so cpufreq never found its supply.
+	 */
 	vdd_arm: vdd-arm {
 		compatible = "regulator-fixed";
 		regulator-name = "vdd_arm";
-		regulator-min-microvolt = <800000>;
-		regulator-max-microvolt = <1000000>;
-		regulator-init-microvolt = <900000>;
+		regulator-min-microvolt = <900000>;
+		regulator-max-microvolt = <900000>;
 		regulator-always-on;
 		regulator-boot-on;
 	};
@@ -74,6 +78,17 @@
 /********** CPU / thermal **********/
 &cpu0 {
 	cpu-supply = <&vdd_arm>;
+};
+
+/*
+ * Cap cpufreq at 1.2 GHz (Luckfox's spec): the higher OPPs want up to 1.0 V,
+ * and their 850-1000 mV range would let them run on the fixed 0.9 V rail.
+ */
+&cpu0_opp_table {
+	/delete-node/ opp-1296000000;
+	/delete-node/ opp-1416000000;
+	/delete-node/ opp-1512000000;
+	/delete-node/ opp-1608000000;
 };
 
 &tsadc {
@@ -136,6 +151,8 @@
 
 /********** Ethernet (internal 100M PHY) **********/
 &gmac {
+	/* The PHY is on-chip; name the always-on 3.3 V rail so dwmac-rk doesn't use a dummy */
+	phy-supply = <&vcc_3v3>;
 	status = "okay";
 };
 

@@ -263,7 +263,7 @@ CONFIG_DEBUG_FS=y
 # CONFIG_FTRACE is not set
 # CONFIG_RUNTIME_TESTING_MENU is not set
 
-# --- Decisions on top of the trimmed Luckfox base (see PLAN.md) ---
+# --- Decisions on top of the trimmed Luckfox base (see README.md) ---
 
 # Kept, or put back, against the trim
 CONFIG_IKCONFIG=y

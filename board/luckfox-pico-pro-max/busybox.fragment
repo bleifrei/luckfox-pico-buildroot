@@ -1,0 +1,3 @@
+# Applied on top of Buildroot's default package/busybox/busybox.config.
+# ifupdown runs udhcpc with -T1: 1 s between DHCP discovers instead of 3 s.
+CONFIG_IFUPDOWN_UDHCPC_CMD_OPTIONS="-t1 -T1 -A3 -b -R -O search -O staticroutes"

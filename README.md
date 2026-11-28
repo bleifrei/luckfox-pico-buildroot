@@ -143,7 +143,7 @@ no target filesystem tools.
 
 **Kernel.** `linux.defconfig` is Luckfox's `luckfox_rv1106_linux_defconfig`, trimmed: no SCSI/UFS, WiFi,
 keys/touchscreen, media/V4L/ISP/sensors, DRM/display, RGA/RVE/DVBM, sound, USB host, fbtft/rtl8723bs, SARADC, CSI
-DPHY, ANDROID, exfat/jffs2/squashfs/NFS, NLS or the DMA-BUF CMA heap, and no CMA reservation (`CMA_SIZE_MBYTES=0`);
+DPHY, ANDROID, exfat/jffs2/squashfs/NFS, NLS, CMA, PWM, seccomp or staging;
 USB gadget configfs ACM added. LZ4 zImage (several times faster to decompress than XZ, still well within the 4 MiB
 boot partition).
 

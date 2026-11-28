@@ -5,7 +5,6 @@ CONFIG_SYSVIPC=y
 CONFIG_NO_HZ=y
 CONFIG_HIGH_RES_TIMERS=y
 CONFIG_LOG_BUF_SHIFT=14
-CONFIG_CGROUPS=y
 CONFIG_CC_OPTIMIZE_FOR_SIZE=y
 CONFIG_EXPERT=y
 # CONFIG_BUG is not set
@@ -32,10 +31,7 @@ CONFIG_JUMP_LABEL=y
 CONFIG_PARTITION_ADVANCED=y
 # CONFIG_EFI_PARTITION is not set
 # CONFIG_MQ_IOSCHED_KYBER is not set
-CONFIG_KSM=y
 CONFIG_DEFAULT_MMAP_MIN_ADDR=32768
-CONFIG_CMA=y
-CONFIG_CMA_INACTIVE=y
 # CONFIG_VM_EVENT_COUNTERS is not set
 CONFIG_NET=y
 CONFIG_PACKET=y
@@ -99,8 +95,6 @@ CONFIG_STMMAC_ETH=y
 # CONFIG_NET_VENDOR_XILINX is not set
 CONFIG_RK630_PHY=y
 # CONFIG_USB_NET_DRIVERS is not set
-CONFIG_INPUT_EVDEV=y
-# CONFIG_INPUT_MOUSE is not set
 # CONFIG_LEGACY_PTYS is not set
 CONFIG_SERIAL_8250=y
 # CONFIG_SERIAL_8250_DEPRECATED_OPTIONS is not set
@@ -116,7 +110,6 @@ CONFIG_SPI_ROCKCHIP=y
 CONFIG_SPI_ROCKCHIP_SFC=y
 CONFIG_SPI_SPIDEV=y
 # CONFIG_PTP_1588_CLOCK is not set
-CONFIG_GPIO_SYSFS=y
 CONFIG_POWER_RESET=y
 CONFIG_POWER_RESET_RESTART=y
 CONFIG_SYSCON_REBOOT_MODE=y
@@ -150,7 +143,6 @@ CONFIG_DMADEVICES=y
 CONFIG_PL330_DMA=y
 # CONFIG_VIRTIO_MENU is not set
 # CONFIG_VHOST_MENU is not set
-CONFIG_STAGING=y
 # CONFIG_ARM_ARCH_TIMER_EVTSTREAM is not set
 # CONFIG_IOMMU_SUPPORT is not set
 CONFIG_CPU_RV1106=y
@@ -169,8 +161,6 @@ CONFIG_FIQ_DEBUGGER_FIQ_GLUE=y
 CONFIG_ROCKCHIP_NPOR_POWERGOOD=y
 CONFIG_EXTCON=y
 CONFIG_IIO=y
-CONFIG_PWM=y
-CONFIG_PWM_ROCKCHIP=y
 CONFIG_PHY_ROCKCHIP_INNO_USB2=y
 CONFIG_NVMEM_ROCKCHIP_OTP=y
 # CONFIG_DNOTIFY is not set
@@ -182,8 +172,6 @@ CONFIG_UBIFS_FS_ADVANCED_COMPR=y
 # CONFIG_XZ_DEC_X86 is not set
 # CONFIG_XZ_DEC_POWERPC is not set
 # CONFIG_XZ_DEC_SPARC is not set
-CONFIG_DMA_CMA=y
-CONFIG_CMA_SIZE_MBYTES=0
 CONFIG_PRINTK_TIME=y
 # CONFIG_DEBUG_MISC is not set
 # CONFIG_SLUB_DEBUG is not set
@@ -215,11 +203,11 @@ CONFIG_MTD_SPI_NAND_WINBOND=y
 # ENOSPC. Attach scans instead (~220 ms). CONFIG_MTD_UBI_FASTMAP defaults to n.
 
 # No display, keyboard or WiFi, nothing is built as a module, no swap on NAND,
-# and it boots straight from UBIFS: no VT (the console is ttyFIQ0), no keyboard
-# driver or SERIO (PS/2) bus, no wireless stack, no module support, no swap,
+# and it boots straight from UBIFS: no VT (the console is ttyFIQ0), no input
+# subsystem or SERIO (PS/2) bus, no wireless stack, no module support, no swap,
 # no initrd/initramfs or RAM disk.
 # CONFIG_VT is not set
-# CONFIG_INPUT_KEYBOARD is not set
+# CONFIG_INPUT is not set
 # CONFIG_SERIO is not set
 # CONFIG_WIRELESS is not set
 # CONFIG_WLAN is not set
@@ -252,12 +240,11 @@ CONFIG_USB_DWC3_GADGET=y
 # Nothing here listens for them.
 # CONFIG_USB_CONFIGFS_UEVENT is not set
 
-# Not used by this board: GPIO/PWM regulators (only fixed ones in the DTS), a
+# Not used by this board: GPIO regulators (only fixed ones in the DTS), a
 # power supply class (no battery), firmware loading (no WiFi/BT), block
 # partitions from the cmdline (the NAND uses MTD_CMDLINE_PARTS), mtdblock and
 # ubiblock (the rootfs is UBIFS), x86-style I/O ports and PC UART variants.
 # CONFIG_REGULATOR_GPIO is not set
-# CONFIG_REGULATOR_PWM is not set
 # CONFIG_POWER_SUPPLY is not set
 # CONFIG_FW_LOADER is not set
 # CONFIG_CMDLINE_PARTITION is not set
@@ -274,7 +261,6 @@ CONFIG_USB_DWC3_GADGET=y
 # debug files in procfs.
 # CONFIG_DEBUG_FS is not set
 # CONFIG_COMMON_CLK_PROCFS is not set
-# CONFIG_RK_CMA_PROCFS is not set
 # CONFIG_RK_MEMBLOCK_PROCFS is not set
 
 # Rockchip vendor storage on MTD looks for a "vnvm" partition, which this
@@ -324,3 +310,25 @@ CONFIG_DEBUG_INFO_NONE=y
 # CONFIG_USB_CONFIGFS_EEM is not set
 # CONFIG_USB_CONFIGFS_F_MIDI is not set
 # CONFIG_USB_CONFIGFS_F_PRINTER is not set
+
+# GPIO from userspace only through the v2 /dev/gpiochipN interface (libgpiod 2.x):
+# no legacy /sys/class/gpio and no v1 ioctls.
+# CONFIG_GPIO_SYSFS is not set
+# CONFIG_GPIO_CDEV_V1 is not set
+
+# Unused here: no PWM consumer in the DTS, no seccomp filters (BusyBox, dropbear,
+# ntp), no staging drivers, no CMA area (USB/MMC/GMAC use the normal DMA pool)
+# and no dma-buf users (the camera/NPU/RGA pipelines are gone).
+# CONFIG_PWM is not set
+# CONFIG_SECCOMP is not set
+# CONFIG_STAGING is not set
+# CONFIG_CMA is not set
+# CONFIG_DMABUF_CACHE is not set
+
+# No kuser helpers (only pre-ARMv6 binaries use them; the Buildroot toolchain is
+# Cortex-A7), no core files on NAND, no cgroups (BusyBox init, no systemd or
+# containers) and no line discipline autoloading (there are no modules).
+# CONFIG_KUSER_HELPERS is not set
+# CONFIG_COREDUMP is not set
+# CONFIG_CGROUPS is not set
+# CONFIG_LDISC_AUTOLOAD is not set

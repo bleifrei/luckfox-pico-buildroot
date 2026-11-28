@@ -1,9 +1,6 @@
 #!/bin/sh
-#
-# Pin eth0's MAC address. Runs before S40network brings the interface up.
-# The first boot derives an address from the current MAC with the PREFIX
-# below and saves it to /etc/network/address; later boots reuse that file.
-#
+# Pin eth0's MAC before S40network: the first boot derives it from the current
+# MAC and PREFIX and saves it to /etc/network/address.
 
 IFACE=eth0
 PREFIX=10:DC:B6:9

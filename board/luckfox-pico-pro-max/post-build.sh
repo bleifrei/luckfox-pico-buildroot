@@ -3,9 +3,8 @@
 set -e
 TARGET_DIR="$1"
 
-# Second login prompt on the USB ACM gadget (/dev/ttyGS0, set up by
-# /etc/init.d/S30usbgadget). The UART console getty (ttyFIQ0) comes from
-# BR2_TARGET_GENERIC_GETTY_PORT.
+# Getty on the USB ACM gadget (ttyGS0, from S30usbgadget). The ttyFIQ0 one
+# comes from BR2_TARGET_GENERIC_GETTY_PORT.
 grep -q '^ttyGS0::' "${TARGET_DIR}/etc/inittab" ||
 	sed -i '/GENERIC_SERIAL/a ttyGS0::respawn:/sbin/getty -L ttyGS0 0 vt100 # USB ACM gadget' \
 		"${TARGET_DIR}/etc/inittab"

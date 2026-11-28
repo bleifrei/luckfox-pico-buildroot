@@ -5,17 +5,12 @@ set -euo pipefail
 BOARD_DIR="$(dirname "$0")"
 BINARIES_DIR="$1"
 
-# env.img: Rockchip ENVF environment for the 256K "env" partition, made the
-# same way (mkenvimage -s <env size> -p 0x0).
-# U-Boot reads mtdparts and sys_bootargs from it and passes them to the kernel.
+# env.img: ENVF environment for the 256K env partition (mtdparts, sys_bootargs).
 "${HOST_DIR}/bin/mkenvimage" -s 0x40000 -p 0x0 \
 	-o "${BINARIES_DIR}/env.img" "${BOARD_DIR}/env.txt"
 
-# flash.img: the whole SPI NAND contents in one file. Each partition image goes
-# at its offset from mtdparts in env.txt, gaps are 0xFF (erased NAND), and the
-# file ends with rootfs.ubi. flash.sh writes it at sector 0 after
-# `db download.bin` and a full erase. download.bin is not part of it: it's the
-# USB loader and only runs in RAM.
+# flash.img: the whole NAND, each image at its mtdparts offset from env.txt,
+# gaps 0xFF, ending with rootfs.ubi. download.bin isn't in it (RAM only).
 declare -A IMG=(
 	[env]=env.img
 	[idblock]=idblock.img

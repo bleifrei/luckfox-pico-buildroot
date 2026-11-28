@@ -1,4 +1,3 @@
-# Read by /etc/init.d/S50dropbear.
-# -B: allow logins with an empty password (root has none). Development only:
-#     anyone who can reach the board on the network gets a root shell.
+# -B: allow empty passwords (root has none). Development only: anyone on the
+# network gets a root shell.
 DROPBEAR_ARGS="-B"

@@ -1,9 +1,5 @@
 #!/bin/sh
-#
-# USB CDC ACM serial gadget on the USB-C port.
-# Board side: /dev/ttyGS0 (a getty runs on it, see /etc/inittab).
-# Host side:  /dev/ttyACM0 (Linux), COMx (Windows).
-#
+# USB CDC ACM gadget on USB-C: ttyGS0 here (getty), ttyACM0/COMx on the host.
 
 G=/sys/kernel/config/usb_gadget/g1
 

@@ -2,17 +2,14 @@
 #
 # host-rkbin
 #
-# Only the RV1106 loader/TEE blobs and boot_merger from rockchip-linux/rkbin,
-# downloaded file by file (the full repo is ~150 MB). The U-Boot packing hook
-# (external.mk) copies the result next to the U-Boot build dir as ../rkbin,
-# which is where Rockchip's make.sh/fit.sh look for it.
+# The RV1106 loader/TEE blobs and boot_merger from rockchip-linux/rkbin, file
+# by file (the repo is ~150 MB). external.mk copies them to ../rkbin for fit.sh.
 #
 ################################################################################
 
 HOST_RKBIN_VERSION = 3e288fe814e059dd06833495f845cab04ac20a5c
 HOST_RKBIN_SITE = https://raw.githubusercontent.com/rockchip-linux/rkbin/$(HOST_RKBIN_VERSION)/RKBOOT
-# The first file is the "main source" so the package has a pinned version;
-# the rest are extra downloads. All of them land in $(BR2_DL_DIR)/rkbin/.
+# The first file is the main source, the rest extra downloads.
 HOST_RKBIN_SOURCE = RV1106MINIALL.ini
 HOST_RKBIN_FILES = \
 	RKBOOT/RV1106MINIALL.ini \

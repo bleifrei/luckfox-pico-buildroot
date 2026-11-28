@@ -181,7 +181,7 @@ CONFIG_PRINTK_TIME=y
 
 # --- Decisions on top of the trimmed Luckfox base (see README.md) ---
 
-# Kept, or put back, against the trim
+# Kept against the trim: /proc/config.gz, OTP (cpuinfo), SD card filesystems.
 CONFIG_IKCONFIG=y
 CONFIG_IKCONFIG_PROC=y
 CONFIG_NVMEM_ROCKCHIP_OTP=y
@@ -190,22 +190,29 @@ CONFIG_VFAT_FS=y
 CONFIG_NLS_CODEPAGE_437=y
 CONFIG_NLS_ISO8859_1=y
 
-# gcc 14 vs vendor drivers: CONFIG_WERROR (default y) turns every new gcc 14
-# warning into a build error (warnings are still shown).
+# gcc 14 warnings in vendor drivers would fail the build.
 # CONFIG_WERROR is not set
 
-# The board's flash: Winbond W25N02KVZE. On via MTD_SPI_NAND_DEVICE_AUTOSELECT
-# (default y); set explicitly so it can't be dropped by accident.
+# The board's NAND (W25N02KVZE), explicit so it can't be dropped.
 CONFIG_MTD_SPI_NAND_WINBOND=y
 
-# UBI fastmap is off: it needs free PEBs for its checkpoint, but the rootfs
-# volume uses autoresize and consumes every good PEB, so attach fails with
-# ENOSPC. Attach scans instead (~220 ms). CONFIG_MTD_UBI_FASTMAP defaults to n.
+# No UBI fastmap: the autoresize rootfs leaves no free PEBs for it (ENOSPC).
 
-# No display, keyboard or WiFi, nothing is built as a module, no swap on NAND,
-# and it boots straight from UBIFS: no VT (the console is ttyFIQ0), no input
-# subsystem or SERIO (PS/2) bus, no wireless stack, no module support, no swap,
-# no initrd/initramfs or RAM disk.
+# cpufreq: rockchip-cpufreq needs ROCKCHIP_OPP (which needs PM_DEVFREQ), else -EOPNOTSUPP.
+CONFIG_PM_DEVFREQ=y
+CONFIG_ROCKCHIP_OPP=y
+
+# USB device only; no Android gadget uevents.
+CONFIG_USB_DWC3_GADGET=y
+# CONFIG_USB_CONFIGFS_UEVENT is not set
+
+# Rockchip MTD vendor storage wants a "vnvm" partition and defers forever.
+# CONFIG_ROCKCHIP_MTD_VENDOR_STORAGE is not set
+
+# Debug info only bloats vmlinux and the build.
+CONFIG_DEBUG_INFO_NONE=y
+
+# Not needed: no display/keyboard/WiFi, no modules, swap or initrd.
 # CONFIG_VT is not set
 # CONFIG_INPUT is not set
 # CONFIG_SERIO is not set
@@ -216,79 +223,50 @@ CONFIG_MTD_SPI_NAND_WINBOND=y
 # CONFIG_BLK_DEV_INITRD is not set
 # CONFIG_BLK_DEV_RAM is not set
 
-# cpufreq: rockchip-cpufreq gets its OPP setup (leakage, PVTM, voltage
-# selection) from rockchip_opp_select.c, built only with ROCKCHIP_OPP, which
-# needs PM_DEVFREQ. Without it the call is a stub returning -EOPNOTSUPP and
-# cpufreq fails to probe ("failed to init opp info").
-CONFIG_PM_DEVFREQ=y
-CONFIG_ROCKCHIP_OPP=y
-
-# Unused here: the legacy gadgetfs API (the ACM gadget uses configfs), I2C bit-
-# banging on GPIOs (I2C3 is the hardware controller), SPI target mode, HID (no
-# USB host), and the TIOCSTI terminal-injection ioctl.
+# Unused drivers and interfaces on this board.
 # CONFIG_USB_GADGETFS is not set
 # CONFIG_I2C_GPIO is not set
 # CONFIG_SPI_SLAVE is not set
 # CONFIG_HID_SUPPORT is not set
 # CONFIG_LEGACY_TIOCSTI is not set
-
-# Peripheral-only USB (dr_mode = "peripheral", no USB host).
-CONFIG_USB_DWC3_GADGET=y
-
-# Android-only (from the Android Common Kernel Rockchip's tree is based on):
-# gadget state uevents and /sys/class/android_usb for Android's USB manager.
-# Nothing here listens for them.
-# CONFIG_USB_CONFIGFS_UEVENT is not set
-
-# Not used by this board: GPIO regulators (only fixed ones in the DTS), a
-# power supply class (no battery), firmware loading (no WiFi/BT), block
-# partitions from the cmdline (the NAND uses MTD_CMDLINE_PARTS), mtdblock and
-# ubiblock (the rootfs is UBIFS), x86-style I/O ports and PC UART variants.
 # CONFIG_REGULATOR_GPIO is not set
 # CONFIG_POWER_SUPPLY is not set
 # CONFIG_FW_LOADER is not set
 # CONFIG_CMDLINE_PARTITION is not set
 # CONFIG_MTD_BLOCK is not set
 # CONFIG_MTD_UBI_BLOCK is not set
+# CONFIG_MTD_SPI_NOR is not set
+# CONFIG_BLK_DEV_LOOP is not set
+# CONFIG_IIO is not set
 # CONFIG_DEVPORT is not set
 # CONFIG_SERIAL_8250_16550A_VARIANTS is not set
+# CONFIG_PHY_ROCKCHIP_MIPI_RX is not set
+# CONFIG_OF_OVERLAY is not set
+# CONFIG_ROCKCHIP_AMP is not set
+# CONFIG_PWM is not set
+# CONFIG_STAGING is not set
+# CONFIG_CMA is not set
+# CONFIG_DMABUF_CACHE is not set
+# CONFIG_GPIO_SYSFS is not set
+# CONFIG_GPIO_CDEV_V1 is not set
 
-# UBIFS: the rootfs is LZO, and there is no SELinux or file capabilities.
+# Unused kernel features.
+# CONFIG_KSM is not set
+# CONFIG_SECCOMP is not set
+# CONFIG_KUSER_HELPERS is not set
+# CONFIG_COREDUMP is not set
+# CONFIG_CGROUPS is not set
+# CONFIG_LDISC_AUTOLOAD is not set
+# CONFIG_IOSCHED_BFQ is not set
 # CONFIG_UBIFS_FS_ZLIB is not set
 # CONFIG_UBIFS_FS_XATTR is not set
 
-# No debugfs (takes the block, clock and other debug files with it) and no
-# debug files in procfs.
+# No debugfs or procfs debug files.
 # CONFIG_DEBUG_FS is not set
 # CONFIG_COMMON_CLK_PROCFS is not set
 # CONFIG_RK_MEMBLOCK_PROCFS is not set
 
-# Rockchip vendor storage on MTD looks for a "vnvm" partition, which this
-# layout doesn't have, so it defers forever. SPI_ROCKCHIP_SFC implies it.
-# CONFIG_ROCKCHIP_MTD_VENDOR_STORAGE is not set
-
-# No debug info: it only goes into vmlinux, not the zImage, and makes the
-# kernel build much slower and bigger on disk.
-CONFIG_DEBUG_INFO_NONE=y
-
-# Camera-only, and no runtime DT overlays
-# CONFIG_PHY_ROCKCHIP_MIPI_RX is not set
-# CONFIG_OF_OVERLAY is not set
-
-# Not used here: AMP (no second-core firmware / IPC), KSM (no VM/container host)
-# CONFIG_ROCKCHIP_AMP is not set
-# CONFIG_KSM is not set
-
-# MMC_BLOCK implies the BFQ I/O scheduler; mq-deadline is enough for an SD card.
-# CONFIG_IOSCHED_BFQ is not set
-
-# Unused subsystems (nothing selects them): flash is SPI NAND (MTD_SPI_NAND), no
-# loop devices, no IIO sensors/ADC.
-# CONFIG_MTD_SPI_NOR is not set
-# CONFIG_BLK_DEV_LOOP is not set
-# CONFIG_IIO is not set
-
-# Options a later vendor config added; not in this base and off.
+# Added by later vendor configs; off.
 # CONFIG_IP_ADVANCED_ROUTER is not set
 # CONFIG_IPV6_ROUTER_PREF is not set
 # CONFIG_IPV6_OPTIMISTIC_DAD is not set
@@ -310,25 +288,3 @@ CONFIG_DEBUG_INFO_NONE=y
 # CONFIG_USB_CONFIGFS_EEM is not set
 # CONFIG_USB_CONFIGFS_F_MIDI is not set
 # CONFIG_USB_CONFIGFS_F_PRINTER is not set
-
-# GPIO from userspace only through the v2 /dev/gpiochipN interface (libgpiod 2.x):
-# no legacy /sys/class/gpio and no v1 ioctls.
-# CONFIG_GPIO_SYSFS is not set
-# CONFIG_GPIO_CDEV_V1 is not set
-
-# Unused here: no PWM consumer in the DTS, no seccomp filters (BusyBox, dropbear,
-# ntp), no staging drivers, no CMA area (USB/MMC/GMAC use the normal DMA pool)
-# and no dma-buf users (the camera/NPU/RGA pipelines are gone).
-# CONFIG_PWM is not set
-# CONFIG_SECCOMP is not set
-# CONFIG_STAGING is not set
-# CONFIG_CMA is not set
-# CONFIG_DMABUF_CACHE is not set
-
-# No kuser helpers (only pre-ARMv6 binaries use them; the Buildroot toolchain is
-# Cortex-A7), no core files on NAND, no cgroups (BusyBox init, no systemd or
-# containers) and no line discipline autoloading (there are no modules).
-# CONFIG_KUSER_HELPERS is not set
-# CONFIG_COREDUMP is not set
-# CONFIG_CGROUPS is not set
-# CONFIG_LDISC_AUTOLOAD is not set

@@ -1,18 +1,8 @@
 // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 /*
  * Luckfox Pico Pro (RV1106G2, 128 MB) / Max (RV1106G3, 256 MB), minimal.
- *
- * Derived from the vendor rv1106g-luckfox-pico-pro-max.dts,
- * rv1106-luckfox-pico-pro-max-ipc.dtsi and rv1106-evb.dtsi, trimmed:
- *  - no camera (CSI/DPHY/CIF/ISP, sensors, I2C4), no NPU, RGA, RVE, MPP,
- *    video encoder, DVBM, audio, SARADC/ADC keys, AMP/MCU, SPI display
- *  - no DHT11 sensor
- *  - I2C3 on M1 pins only, enabled
- *  - UART4 on M1 pins, enabled
- *  - spi0 kept disabled with no children
- *  - SD card on the native SDMMC controller
- * Only rv1106.dtsi from the rockchip-linux kernel is included.
- * The RAM size comes from DDR init; U-Boot fixes up the memory node.
+ * From Luckfox's DTS, trimmed to Ethernet, USB device, SD, I2C3, UART4, LED.
+ * U-Boot fills in the memory node.
  */
 
 /dts-v1/;
@@ -46,11 +36,7 @@
 		regulator-max-microvolt = <3300000>;
 	};
 
-	/*
-	 * The CPU rail is fixed on the board (no PWM/PMIC control), about 0.9 V.
-	 * Luckfox's DTS gives it an 800-1000 mV range, which regulator-fixed
-	 * rejects ("variable voltages"), so cpufreq never found its supply.
-	 */
+	/* Fixed ~0.9 V rail; regulator-fixed rejects a range, breaking cpufreq */
 	vdd_arm: vdd-arm {
 		compatible = "regulator-fixed";
 		regulator-name = "vdd_arm";
@@ -80,10 +66,7 @@
 	cpu-supply = <&vdd_arm>;
 };
 
-/*
- * Cap cpufreq at 1.2 GHz (Luckfox's spec): the higher OPPs want up to 1.0 V,
- * and their 850-1000 mV range would let them run on the fixed 0.9 V rail.
- */
+/* Cap at 1.2 GHz: the higher OPPs want up to 1.0 V */
 &cpu0_opp_table {
 	/delete-node/ opp-1296000000;
 	/delete-node/ opp-1416000000;
@@ -119,7 +102,7 @@
 	status = "okay";
 };
 
-/* Hardware watchdog: S15watchdog (BusyBox) pings /dev/watchdog every 5 s, 60 s timeout */
+/* Pinged by BusyBox watchdog (S15watchdog) */
 &wdt {
 	status = "okay";
 };
@@ -138,11 +121,7 @@
 };
 
 /********** SD card (SDMMC) **********/
-/*
- * As Rockchip's rv1106-ipc.dtsi: card detect on the native SDMMC0_DET pin (so
- * hot-plug works; Luckfox's "non-removable" probed only once, at boot), and
- * the "normal"/"idle" pin states the vendor dw_mmc switches on insert/remove.
- */
+/* As rv1106-ipc.dtsi: native card detect (hot-plug), normal/idle pin states */
 &sdmmc {
 	max-frequency = <50000000>;
 	no-sdio;
@@ -159,7 +138,7 @@
 
 /********** Ethernet (internal 100M PHY) **********/
 &gmac {
-	/* The PHY is on-chip; name the always-on 3.3 V rail so dwmac-rk doesn't use a dummy */
+	/* On-chip PHY on the 3.3 V rail, not a dummy regulator */
 	phy-supply = <&vcc_3v3>;
 	status = "okay";
 };
@@ -173,11 +152,7 @@
 	status = "okay";
 };
 
-/*
- * Device-only port: skip the OTG state machine and its BC1.2 charger detection,
- * which takes over D+/D- mid-enumeration and makes the host reset the device
- * again. Rockchip does the same in rv1103.dtsi and rv1106b-evb.dtsi.
- */
+/* Device only: no OTG state machine or charger detection (host resets) */
 &u2phy_otg {
 	rockchip,dis-u2-susphy;
 	rockchip,vbus-always-on;

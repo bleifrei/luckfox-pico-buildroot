@@ -1,26 +1,16 @@
 #!/usr/bin/env bash
 #
-# Flash the Luckfox Pico Pro/Max SPI NAND over USB (Maskrom mode):
-#
-#   rkdeveloptool db download.bin   load the USB loader (DDR init + usbplug) into RAM
-#   rkdeveloptool el 0 -1           erase the whole flash
-#   rkdeveloptool wl 0 flash.img    write the whole flash image
-#   rkdeveloptool rd                reset
-#
-# The erase is required: flash.img ends with rootfs.ubi, and stale UBI PEBs left
-# after it make the kernel refuse to attach the volume ("bad image sequence
-# number") and panic. It must use USB opcode ERASE_LBA (0x25, `el`): stock
-# rkdeveloptool's `ef` is a no-op on this NAND. So this needs the patched
-# rkdeveloptool, from `make rkdeveloptool` (dl/rkdeveloptool/) or next to this
-# script in a flash bundle.
+# Flash the SPI NAND over USB (Maskrom): db download.bin, el 0 -1 (erase all),
+# wl 0 flash.img, rd. The erase is required (stale UBI PEBs after rootfs.ubi
+# panic the kernel) and must be ERASE_LBA (`el`), which needs the patched
+# rkdeveloptool: stock `ef` is a no-op on this NAND.
 #
 # Usage: flash.sh [-n] [IMAGES_DIR]
-#   -n  do not erase (the flash must already be erased)
-#   IMAGES_DIR defaults to the script's own dir if it holds the images (an
-#   unpacked `make flash-bundle`), otherwise output/images.
+#   -n  skip the erase
+#   IMAGES_DIR: the script's dir if it holds the images (flash bundle), else
+#   output/images.
 #
-# Maskrom: unplug the board, hold BOOT, plug USB-C into the PC, release.
-# Check with: rkdeveloptool ld   (should list a Maskrom device)
+# Maskrom: unplug, hold BOOT, plug USB-C, release (`rkdeveloptool ld` lists it).
 set -euo pipefail
 
 ERASE=1
@@ -32,7 +22,7 @@ while getopts "nh" opt; do
 done
 shift $((OPTIND - 1))
 
-# Prefer the rkdeveloptool next to the script (flash bundle), then dl/rkdeveloptool/.
+# rkdeveloptool from the bundle first, then dl/rkdeveloptool/.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 export PATH="$SCRIPT_DIR:$SCRIPT_DIR/../../dl/rkdeveloptool:$PATH"
 
@@ -45,7 +35,7 @@ for f in download.bin flash.img; do
 	[ -f "$IMAGES/$f" ] || { echo "error: missing $IMAGES/$f (run make first)" >&2; exit 1; }
 done
 
-# A flash bundle carries checksums: refuse to flash corrupted images.
+# Flash bundle: refuse corrupted images.
 if [ -f "$IMAGES/SHA256SUMS" ]; then
 	(cd "$IMAGES" && sha256sum --quiet -c SHA256SUMS) ||
 		{ echo "error: checksum mismatch in $IMAGES" >&2; exit 1; }

@@ -4,21 +4,15 @@ LUCKFOX_BOARD_DIR = $(BR2_EXTERNAL_LUCKFOX_PICO_PATH)/board/luckfox-pico-pro-max
 LUCKFOX_DTS_NAME = rv1106g-luckfox-pico-pro-max
 
 ################################################################################
-# U-Boot: pack the Rockchip images after the normal Buildroot build.
-#
-# This mirrors `./make.sh --spl-new` after `make all`
-# (PLAT_TYPE=FIT, because rv1106_defconfig has ROCKCHIP_FIT_IMAGE_PACK=y):
-#   uboot.img                FIT: u-boot-nodtb + dtb + OP-TEE (RV1106TOS.ini), lzma
-#   rv1106_download_v*.bin   USB loader: DDR init + usbplug + our new SPL
-#   rv1106_idblock_v*.img    flash idblock: DDR init + our new SPL
-# make.sh/fit.sh expect rkbin at ../rkbin and the cross prefix in .cc.
+# U-Boot: pack the Rockchip images, as `./make.sh --spl-new` (FIT):
+#   uboot.img                u-boot + dtb + OP-TEE, lzma
+#   rv1106_download_v*.bin   USB loader: DDR init + usbplug + SPL
+#   rv1106_idblock_v*.img    DDR init + SPL
+# fit.sh wants rkbin at ../rkbin and the cross prefix in .cc.
 ################################################################################
 ifeq ($(BR2_TARGET_UBOOT),y)
-# external.mk is read after uboot.mk has been evaluated, so appending to
-# UBOOT_DEPENDENCIES here has no effect on the build order (only on
-# show-info/graph-depends). Add the edges to U-Boot's configure step directly.
-# host-openssl (`openssl dgst` in fit_nodes.sh) comes from
-# BR2_TARGET_UBOOT_NEEDS_OPENSSL, host-dtc from BR2_TARGET_UBOOT_NEEDS_DTC.
+# uboot.mk is already evaluated here, so UBOOT_DEPENDENCIES only feeds
+# show-info; the configure-step edge sets the build order.
 UBOOT_DEPENDENCIES += host-rkbin host-xz
 $(UBOOT_TARGET_CONFIGURE): | host-rkbin host-xz
 
@@ -43,20 +37,12 @@ UBOOT_POST_INSTALL_IMAGES_HOOKS += LUCKFOX_UBOOT_INSTALL_RV1106
 endif
 
 ################################################################################
-# Kernel: build boot.img with the kernel's own Rockchip target:
-# `make <dts>.img BOOT_ITS=boot.its` builds rockchip/<dts>.dtb and zImage, then
-# runs scripts/mkimg, which makes resource.img (scripts/resource_tool) and the
-# FIT boot.img (zImage + DTB + resource) with mkimage from host-uboot-tools.
-# The DTS comes from BR2_LINUX_KERNEL_CUSTOM_DTS_DIR (board dts/rockchip/).
+# Kernel: `make <dts>.img BOOT_ITS=boot.its` builds the DTB and zImage, then
+# scripts/mkimg makes resource.img and the FIT boot.img (mkimage from
+# host-uboot-tools, via BR2_PACKAGE_HOST_UBOOT_TOOLS).
 ################################################################################
 ifeq ($(BR2_LINUX_KERNEL),y)
-# mkimage: linux.mk already depends on host-uboot-tools because
-# BR2_PACKAGE_HOST_UBOOT_TOOLS=y (an append here would come too late anyway).
-
-# Remove logo.bmp and logo_kernel.bmp: scripts/mkimg converts them with the
-# Python 2 scripts/bmpconvert (#!/usr/bin/env python, usually absent on modern
-# hosts) and puts them into resource.img for a boot logo. There is no display,
-# so resource.img only gets the DTB.
+# No display: drop the logo BMPs, which mkimg would convert with Python 2.
 define LUCKFOX_LINUX_DROP_LOGOS
 	rm -f $(@D)/logo.bmp $(@D)/logo_kernel.bmp
 endef

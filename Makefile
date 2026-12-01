@@ -7,6 +7,8 @@
 #   make rkdeveloptool    # fetch the patched rkdeveloptool
 #   make flash-bundle     # output/luckfox-flash-<rev>.tgz for another PC
 #   make sd-card-bundle   # output/luckfox-sdcard-<rev>.tgz: sdcard.img + NAND erase tools
+#   make clean            # Buildroot's clean (keeps output/.config), without Buildroot
+#   make distclean        # removes output/; keeps dl/ and the Buildroot tree
 #
 # Overridable: O, BR2_DL_DIR, DEFCONFIG, RKDEVELOPTOOL.
 
@@ -37,7 +39,7 @@ BR_MAKE := $(MAKE) -C $(BR_DIR) O=$(O) BR2_EXTERNAL=$(TOPDIR)
 
 .DEFAULT_GOAL := all
 .PHONY: all buildroot-source distclean-buildroot help-wrapper flash flash-bundle sd-card-bundle \
-	menuconfig savedefconfig rkdeveloptool
+	menuconfig savedefconfig rkdeveloptool clean distclean
 
 # Download, verify and unpack Buildroot.
 $(BR2_DL_DIR)/$(BR_TARBALL):
@@ -98,9 +100,6 @@ BUNDLE_REV   = $(shell git -C $(TOPDIR) describe --always --dirty 2>/dev/null ||
 # $(call make-bundle,NAME,IMAGES,SUMMED,DOCS): $(O)/NAME.tgz with IMAGES from
 # $(O)/images, the SUMMED and DOCS files, and SHA256SUMS over IMAGES + SUMMED.
 define make-bundle
-	@for f in $(2); do \
-		test -f $(O)/images/$$f || { echo "error: missing $(O)/images/$$f (run make first)" >&2; exit 1; }; \
-	done
 	rm -rf $(O)/$(1) $(O)/$(1).tgz
 	mkdir -p $(O)/$(1)
 	cp $(addprefix $(O)/images/,$(2)) $(3) $(4) $(O)/$(1)/
@@ -119,6 +118,14 @@ flash-bundle: $(RKDEVELOPTOOL)
 # download.bin and rkdeveloptool for erasing the NAND so the board boots from SD.
 sd-card-bundle: $(RKDEVELOPTOOL)
 	$(call make-bundle,luckfox-sdcard-$(BUNDLE_REV),sdcard.img download.bin,$(RKDEVELOPTOOL),$(BOARD_DIR)/SDCARD.txt)
+
+# Buildroot's clean (keeps .config), without fetching Buildroot.
+clean:
+	rm -rf $(addprefix $(O)/,target images host build staging legal-info graphs per-package) $(O)/pkg-stats.*
+
+# Removes output/ entirely; keeps dl/ and the Buildroot tree.
+distclean:
+	rm -rf $(O)
 
 # Removes only the Buildroot tree, not output/ or dl/.
 distclean-buildroot:

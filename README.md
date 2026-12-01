@@ -61,7 +61,7 @@ data after `rootfs.ubi` panics the kernel. Hence the patched `rkdeveloptool` (`b
 ## SD card
 
 ```sh
-sudo dd if=output/images/sdcard.img of=/dev/sdX bs=1M conv=fsync
+sudo dd if=output/images/sdcard.img of=/dev/sdX bs=1M conv=fsync status=progress
 ```
 
 `make sd-card-bundle` packs `sdcard.img` with `SDCARD.txt` and `SHA256SUMS` for writing the card on another PC, plus

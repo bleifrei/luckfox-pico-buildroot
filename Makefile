@@ -6,6 +6,7 @@
 #   make flash            # flash over USB (Maskrom); FLASH_ARGS=-n skips the erase
 #   make rkdeveloptool    # fetch the patched rkdeveloptool
 #   make flash-bundle     # output/luckfox-flash-<rev>.tgz for another PC
+#   make sd-card-bundle   # output/luckfox-sdcard-<rev>.tgz: sdcard.img + NAND erase tools
 #
 # Overridable: O, BR2_DL_DIR, DEFCONFIG, RKDEVELOPTOOL.
 
@@ -35,7 +36,7 @@ export BR2_DL_DIR ?= $(TOPDIR)/dl
 BR_MAKE := $(MAKE) -C $(BR_DIR) O=$(O) BR2_EXTERNAL=$(TOPDIR)
 
 .DEFAULT_GOAL := all
-.PHONY: all buildroot-source distclean-buildroot help-wrapper flash flash-bundle \
+.PHONY: all buildroot-source distclean-buildroot help-wrapper flash flash-bundle sd-card-bundle \
 	menuconfig savedefconfig rkdeveloptool
 
 # Download, verify and unpack Buildroot.
@@ -91,25 +92,33 @@ $(RKDEVELOPTOOL): $(RKDEVELOPTOOL_DIR)/$(RKDEVELOPTOOL_ASSET)
 	chmod +x $@
 	@echo ">>> $@ ($(RKDEVELOPTOOL_VERSION))"
 
-# Tarball for flashing on another PC: images, flash.sh, FLASHING.txt,
-# rkdeveloptool and SHA256SUMS. Unpack and run ./flash.sh.
-FLASH_IMAGES := download.bin flash.img
-BUNDLE_NAME   = luckfox-flash-$(shell git -C $(TOPDIR) describe --always --dirty 2>/dev/null || date +%Y%m%d)
-BUNDLE_DIR    = $(O)/$(BUNDLE_NAME)
+BOARD_DIR   := $(TOPDIR)/board/luckfox-pico-pro-max
+BUNDLE_REV   = $(shell git -C $(TOPDIR) describe --always --dirty 2>/dev/null || date +%Y%m%d)
 
-flash-bundle: $(RKDEVELOPTOOL)
-	@for f in $(FLASH_IMAGES); do \
+# $(call make-bundle,NAME,IMAGES,SUMMED,DOCS): $(O)/NAME.tgz with IMAGES from
+# $(O)/images, the SUMMED and DOCS files, and SHA256SUMS over IMAGES + SUMMED.
+define make-bundle
+	@for f in $(2); do \
 		test -f $(O)/images/$$f || { echo "error: missing $(O)/images/$$f (run make first)" >&2; exit 1; }; \
 	done
-	rm -rf $(BUNDLE_DIR) $(BUNDLE_DIR).tgz
-	mkdir -p $(BUNDLE_DIR)
-	cp $(addprefix $(O)/images/,$(FLASH_IMAGES)) $(BUNDLE_DIR)/
-	cp $(TOPDIR)/board/luckfox-pico-pro-max/flash.sh $(TOPDIR)/board/luckfox-pico-pro-max/FLASHING.txt $(BUNDLE_DIR)/
-	cp "$(RKDEVELOPTOOL)" $(BUNDLE_DIR)/
-	cd $(BUNDLE_DIR) && sha256sum $(FLASH_IMAGES) flash.sh rkdeveloptool > SHA256SUMS
-	tar -C $(O) -czf $(BUNDLE_DIR).tgz $(BUNDLE_NAME)
-	rm -rf $(BUNDLE_DIR)
-	@echo ">>> flash bundle: $(BUNDLE_DIR).tgz"
+	rm -rf $(O)/$(1) $(O)/$(1).tgz
+	mkdir -p $(O)/$(1)
+	cp $(addprefix $(O)/images/,$(2)) $(3) $(4) $(O)/$(1)/
+	cd $(O)/$(1) && sha256sum $(2) $(notdir $(3)) > SHA256SUMS
+	tar -C $(O) -czf $(O)/$(1).tgz $(1)
+	rm -rf $(O)/$(1)
+	@echo ">>> bundle: $(O)/$(1).tgz"
+endef
+
+# Tarball for flashing the NAND on another PC: images, flash.sh, FLASHING.txt,
+# rkdeveloptool and SHA256SUMS. Unpack and run ./flash.sh.
+flash-bundle: $(RKDEVELOPTOOL)
+	$(call make-bundle,luckfox-flash-$(BUNDLE_REV),download.bin flash.img,$(BOARD_DIR)/flash.sh $(RKDEVELOPTOOL),$(BOARD_DIR)/FLASHING.txt)
+
+# Tarball for writing an SD card: sdcard.img, SDCARD.txt, SHA256SUMS, plus
+# download.bin and rkdeveloptool for erasing the NAND so the board boots from SD.
+sd-card-bundle: $(RKDEVELOPTOOL)
+	$(call make-bundle,luckfox-sdcard-$(BUNDLE_REV),sdcard.img download.bin,$(RKDEVELOPTOOL),$(BOARD_DIR)/SDCARD.txt)
 
 # Removes only the Buildroot tree, not output/ or dl/.
 distclean-buildroot:

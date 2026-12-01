@@ -1,8 +1,8 @@
 # Luckfox Pico Pro/Max minimal Buildroot
 
 BR2_EXTERNAL tree for the Luckfox Pico **Pro** (RV1106G2, 128 MB) and **Max** (RV1106G3, 256 MB): one image for
-both, booting from the 256 MB SPI NAND (Winbond W25N02KVZE). Buildroot 2026.02.3 (LTS), glibc toolchain built by
-Buildroot, kernel 6.12 and U-Boot from `rockchip-linux`.
+both, booting from the 256 MB SPI NAND (Winbond W25N02KVZE) or an SD card. Buildroot 2026.02.3 (LTS), glibc
+toolchain built by Buildroot, kernel 6.12 and U-Boot from `rockchip-linux`.
 
 In the image: BusyBox, Ethernet (DHCP), dropbear SSH, USB-C serial console (ACM gadget), I2C3, UART4, SD card
 (ext4/vfat), hardware watchdog, bash, nano, ntp, time. No camera, NPU, video encoder, audio or display.
@@ -19,6 +19,7 @@ Flashing needs `libusb-1.0-0`; `make rkdeveloptool` fetches the patched `rkdevel
 ```sh
 make                # everything: toolchain, kernel, U-Boot, rootfs, images
 make flash-bundle   # output/luckfox-flash-<rev>.tgz for flashing on another PC
+make sd-card-bundle # output/luckfox-sdcard-<rev>.tgz: sdcard.img + download.bin/rkdeveloptool for the NAND erase
 make toolchain      # only the cross toolchain
 make source         # only download (into dl/, hash-checked)
 ```
@@ -39,10 +40,13 @@ targets go to Buildroot. Cross compiler: `output/host/bin/arm-buildroot-linux-gn
 | `boot.img` | boot @ 1M (4M) | zImage + DTB + resource (FIT) |
 | `rootfs.ubi` | rootfs @ 5M (rest, ~251M) | UBIFS `rootfs` volume (autoresize, free-space fixup) |
 | **`flash.img`** | whole flash @ 0 | all of the above but download.bin, at their offsets, gaps 0xFF |
+| `env-sd.img` | SD env @ 0 (32K) | U-Boot env (`blkdevparts`, `sys_bootargs`) |
+| `rootfs.ext4` | SD rootfs @ 5M+32K (rest) | ext4 rootfs, 123 MiB (fills sdcard.img to 128 MiB) |
+| **`sdcard.img`** | whole SD card @ 0 | env-sd, idblock, uboot, boot, rootfs.ext4; 128 MiB, sparse, no partition table |
 
-Partitions and bootargs come from `board/luckfox-pico-pro-max/env.txt`; `post-image.sh` builds `env.img` and
-`flash.img` from it. NAND: ID `EF AA 22`, 2048 blocks × 64 pages × 2048 B, 128 KiB erase blocks, 128 B OOB, on-die
-ECC.
+Partitions and bootargs come from `board/luckfox-pico-pro-max/env.txt` (NAND) and `env-sd.txt` (SD); `post-image.sh`
+builds `env.img` + `flash.img` and `env-sd.img` + `sdcard.img` from them. NAND: ID `EF AA 22`, 2048 blocks × 64
+pages × 2048 B, 128 KiB erase blocks, 128 B OOB, on-die ECC.
 
 ## Flashing
 
@@ -53,6 +57,21 @@ Maskrom: unplug, hold **BOOT**, plug USB-C, release. Then `make flash`, or on an
 resets. The erase must be `ERASE_LBA` (`el 0 -1`): stock `rkdeveloptool ef` doesn't erase this NAND, and stale UBI
 data after `rootfs.ubi` panics the kernel. Hence the patched `rkdeveloptool` (`bleifrei/rkdeveloptool` 1.32-el, in
 `dl/rkdeveloptool/`). `make flash FLASH_ARGS=-n` skips the erase.
+
+## SD card
+
+```sh
+sudo dd if=output/images/sdcard.img of=/dev/sdX bs=1M conv=fsync
+```
+
+`make sd-card-bundle` packs `sdcard.img` with `SDCARD.txt` and `SHA256SUMS` for writing the card on another PC, plus
+`download.bin` and `rkdeveloptool` for the NAND erase.
+
+Layout as in the Luckfox SDK: no MBR, the env at sector 0 carries `blkdevparts=mmcblk1:…` and the kernel parses it
+(`CONFIG_CMDLINE_PARTITION`); the boot ROM finds idblock at 32K. Root is `/dev/mmcblk1p5` (ext4, `rootwait`). The
+image is 128 MiB (sparse on disk; `dd` still writes all of it). The rootfs partition runs to the end of the card,
+but the filesystem stays 123 MiB. If the board still boots from NAND, erase it first (`rkdeveloptool el 0 -1` in
+Maskrom).
 
 ## First boot after flashing
 
@@ -85,7 +104,7 @@ Slower than later boots: the first read-write mount relocates the 0xFF pages the
 | U-Boot options | `board/luckfox-pico-pro-max/uboot.config` | `make uboot-dirclean && make` |
 | BusyBox options | `board/luckfox-pico-pro-max/busybox.fragment` | `make busybox-dirclean && make` |
 | Pins / peripherals | `board/luckfox-pico-pro-max/dts/rockchip/rv1106g-luckfox-pico-pro-max.dts` | `make linux-rebuild && make` |
-| Partitions / bootargs | `board/luckfox-pico-pro-max/env.txt` | `make` |
+| Partitions / bootargs | `board/luckfox-pico-pro-max/env.txt` (NAND), `env-sd.txt` (SD) | `make` |
 | Rootfs files | `board/luckfox-pico-pro-max/rootfs-overlay/` | `make` |
 | Kernel / U-Boot / rkbin version | tarball URL or `HOST_RKBIN_VERSION`, **and** its `.hash` | `make <pkg>-dirclean && make` |
 
@@ -117,10 +136,12 @@ board/luckfox-pico-pro-max/
   uboot.config                U-Boot config
   busybox.fragment            on top of Buildroot's BusyBox config
   dts/rockchip/               board DTS
-  env.txt                     mtdparts + sys_bootargs
+  env.txt                     mtdparts + sys_bootargs (NAND)
+  env-sd.txt                  blkdevparts + sys_bootargs (SD card)
   post-build.sh               ttyGS0 getty
-  post-image.sh               env.img + flash.img
+  post-image.sh               env.img + flash.img, env-sd.img + sdcard.img
   flash.sh / FLASHING.txt     USB flashing (also in the flash bundle)
+  SDCARD.txt                  SD card instructions (in the SD card bundle)
   rootfs-overlay/             dropbear args, S30usbgadget, S35keepmac
   patches/                    BR2_GLOBAL_PATCH_DIR: hashes, kernel patches
 ```

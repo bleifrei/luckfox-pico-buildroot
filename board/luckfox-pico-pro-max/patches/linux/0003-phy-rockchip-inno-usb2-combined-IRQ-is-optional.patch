@@ -1,0 +1,22 @@
+phy: rockchip: inno-usb2: the combined IRQ is optional
+
+The driver already works without the PHY's combined interrupt (every
+user checks rphy->irq > 0), but platform_get_irq() logs an error when
+it is missing, as on RV1106:
+
+  rockchip-usb2phy ff3e0000.usb2-phy: error -ENXIO: IRQ index 0 not found
+
+Use platform_get_irq_optional(), which returns the same -ENXIO without
+logging.
+
+--- a/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
++++ b/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
+@@ -2540,7 +2540,7 @@
+ 	rphy->chg_state = USB_CHG_STATE_UNDEFINED;
+ 	rphy->chg_type = POWER_SUPPLY_TYPE_UNKNOWN;
+ 	rphy->edev_self = false;
+-	rphy->irq = platform_get_irq(pdev, 0);
++	rphy->irq = platform_get_irq_optional(pdev, 0);
+ 	platform_set_drvdata(pdev, rphy);
+ 
+ 	if (!phy_cfgs)

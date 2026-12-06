@@ -1,0 +1,3 @@
+# Toolchain headers 6.12.91: Buildroot 2026.02.3 has this line in
+# linux/before-6.17/linux.hash, but linux-headers doesn't find it there.
+sha256  0ff2ab9e169f9f1948557471fbb450d3018f8c5b77caf288e1a3982582597969  linux-6.12.91.tar.xz

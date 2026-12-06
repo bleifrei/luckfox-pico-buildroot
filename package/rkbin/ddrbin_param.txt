@@ -1,0 +1,4 @@
+/* DDR blob settings, blank keeps the default: uart id 0xf turns its UART off */
+start tag=0x12345678
+uart id=0xf
+end

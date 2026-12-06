@@ -1,0 +1,72 @@
+net: stmmac: dwmac-rk: no errors for unused RMII clocks and delays
+
+On RV1106 (RMII, integrated PHY) the driver logs errors at every boot
+for things this setup doesn't have:
+
+  cannot get clock mac_clk_rx / mac_clk_tx / clk_mac_speed
+  Can not read property: tx_delay / rx_delay
+
+RV1106 has none of those clocks, and every user of them already skips
+a missing one. Get them with devm_clk_get_optional(), so a missing
+clock is NULL (a no-op for the clk API) and only real errors are
+logged. The tx/rx delays only apply to RGMII, so only complain about
+them there.
+
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
+@@ -3084,12 +3084,12 @@
+ 
+ 	bsp_priv->clk_enabled = false;
+ 
+-	bsp_priv->mac_clk_rx = devm_clk_get(dev, "mac_clk_rx");
++	bsp_priv->mac_clk_rx = devm_clk_get_optional(dev, "mac_clk_rx");
+ 	if (IS_ERR(bsp_priv->mac_clk_rx))
+ 		dev_err(dev, "cannot get clock %s\n",
+ 			"mac_clk_rx");
+ 
+-	bsp_priv->mac_clk_tx = devm_clk_get(dev, "mac_clk_tx");
++	bsp_priv->mac_clk_tx = devm_clk_get_optional(dev, "mac_clk_tx");
+ 	if (IS_ERR(bsp_priv->mac_clk_tx))
+ 		dev_err(dev, "cannot get clock %s\n",
+ 			"mac_clk_tx");
+@@ -3132,7 +3132,7 @@
+ 			dev_err(dev, "cannot get clock %s\n", "clk_xpcs_eee");
+ 	}
+ 
+-	bsp_priv->clk_mac_speed = devm_clk_get(dev, "clk_mac_speed");
++	bsp_priv->clk_mac_speed = devm_clk_get_optional(dev, "clk_mac_speed");
+ 	if (IS_ERR(bsp_priv->clk_mac_speed))
+ 		dev_err(dev, "cannot get clock %s\n", "clk_mac_speed");
+ 
+@@ -3352,9 +3352,12 @@
+ 	ret = of_property_read_u32(dev->of_node, "tx_delay", &value);
+ 	if (ret) {
+ 		bsp_priv->tx_delay = -1;
+-		dev_err(dev, "Can not read property: tx_delay.");
+-		dev_err(dev, "set tx_delay to 0x%x\n",
+-			bsp_priv->tx_delay);
++		/* Only RGMII uses the delays */
++		if (phy_interface_mode_is_rgmii(bsp_priv->phy_iface)) {
++			dev_err(dev, "Can not read property: tx_delay.");
++			dev_err(dev, "set tx_delay to 0x%x\n",
++				bsp_priv->tx_delay);
++		}
+ 	} else {
+ 		dev_info(dev, "TX delay(0x%x).\n", value);
+ 		bsp_priv->tx_delay = value;
+@@ -3363,9 +3366,12 @@
+ 	ret = of_property_read_u32(dev->of_node, "rx_delay", &value);
+ 	if (ret) {
+ 		bsp_priv->rx_delay = -1;
+-		dev_err(dev, "Can not read property: rx_delay.");
+-		dev_err(dev, "set rx_delay to 0x%x\n",
+-			bsp_priv->rx_delay);
++		/* Only RGMII uses the delays */
++		if (phy_interface_mode_is_rgmii(bsp_priv->phy_iface)) {
++			dev_err(dev, "Can not read property: rx_delay.");
++			dev_err(dev, "set rx_delay to 0x%x\n",
++				bsp_priv->rx_delay);
++		}
+ 	} else {
+ 		dev_info(dev, "RX delay(0x%x).\n", value);
+ 		bsp_priv->rx_delay = value;

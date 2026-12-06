@@ -1,0 +1,40 @@
+#!/bin/sh
+# Pin eth0's MAC before S40network: the first boot derives it from the current
+# MAC and PREFIX and saves it to /etc/network/address.
+
+IFACE=eth0
+PREFIX=10:DC:B6:9
+
+set_address() {
+	ip link set dev $IFACE down
+	ip link set dev $IFACE address $ADDRESS
+}
+
+start() {
+	printf "Pinning $IFACE MAC: "
+
+	if [ -f /etc/network/address ]; then
+		. /etc/network/address
+	fi
+
+	if [ -z "$ADDRESS" ]; then
+		CURMAC=$(ip link show dev $IFACE 2>/dev/null | grep -o "ether [^ ]*" | cut -d\  -f 2 | tr [a-z] [A-Z])
+		[ -n "$CURMAC" ] || { echo "FAIL (no $IFACE)"; return 1; }
+
+		n=${#PREFIX}
+		ADDRESS=$PREFIX${CURMAC:$n}
+
+		cat <<EOF >/etc/network/address
+ADDRESS=$ADDRESS
+EOF
+	fi
+
+	set_address && echo "$ADDRESS" || { echo "FAIL"; return 1; }
+}
+
+case "$1" in
+	start) start ;;
+	stop) ;;
+	restart|reload) start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

@@ -1,0 +1,28 @@
+Luckfox Pico Pro/Max: flashing the SPI NAND
+===========================================
+
+Files
+  download.bin   USB loader (runs in RAM, not written to flash)
+  flash.img      The whole flash: env, idblock, uboot, boot, rootfs
+  flash.sh       Does the steps below
+  rkdeveloptool  Patched, with "el" (ERASE_LBA); needs libusb-1.0
+  SHA256SUMS     Checked by flash.sh
+
+Linux
+  1. Maskrom: unplug, hold BOOT, plug USB-C, release.
+     "./rkdeveloptool ld" lists a Maskrom device (maybe needs a udev rule for
+     vendor 2207, or root).
+  2. sudo ./flash.sh
+     Loads download.bin, ERASES THE WHOLE NAND, writes flash.img, resets.
+
+  By hand:
+     sudo ./rkdeveloptool db download.bin
+     sudo ./rkdeveloptool el 0 -1
+     sudo ./rkdeveloptool wl 0 flash.img
+     sudo ./rkdeveloptool rd
+
+Windows (RKDevTool)
+  Loader download.bin, one image at 0x00000000: flash.img. Erase Flash, then Run.
+
+First boot
+  UART2 (ttyFIQ0) 115200 8N1, USB-C (ttyACM0) or SSH (DHCP). Login root, no password.

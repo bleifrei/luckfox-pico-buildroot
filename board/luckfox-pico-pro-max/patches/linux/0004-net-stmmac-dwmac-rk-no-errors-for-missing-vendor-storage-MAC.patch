@@ -1,0 +1,50 @@
+net: stmmac: dwmac-rk: no errors for missing vendor storage MAC
+
+With no Rockchip vendor storage on the board (not configured or not
+provisioned), rk_get_eth_addr() logs five errors at every boot while
+falling back to a random MAC, which is the expected path here:
+
+  rk_vendor_read eth mac address failed (-1)
+  generate random eth mac address: ...
+  rk_vendor_write eth mac address failed (-1)
+  id: 0 rk_vendor_read eth mac address failed (-1)
+  mac address: ...
+
+None of these is an error, and the MAC is pinned later from userspace
+(S35keepmac). Log them with dev_dbg() instead; behaviour is unchanged.
+
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
+@@ -3650,27 +3650,27 @@
+ 	ret = rk_vendor_read(LAN_MAC_ID, ethaddr, ETH_ALEN * MAX_ETH);
+ 	if (ret <= 0 ||
+ 	    !is_valid_ether_addr(&ethaddr[id * ETH_ALEN])) {
+-		dev_err(dev, "%s: rk_vendor_read eth mac address failed (%d)\n",
++		dev_dbg(dev, "%s: rk_vendor_read eth mac address failed (%d)\n",
+ 			__func__, ret);
+ 		eth_random_addr(&ethaddr[id * ETH_ALEN]);
+ 		memcpy(addr, &ethaddr[id * ETH_ALEN], ETH_ALEN);
+-		dev_err(dev, "%s: generate random eth mac address: %pM\n", __func__, addr);
++		dev_dbg(dev, "%s: generate random eth mac address: %pM\n", __func__, addr);
+ 
+ 		ret = rk_vendor_write(LAN_MAC_ID, ethaddr, ETH_ALEN * MAX_ETH);
+ 		if (ret != 0)
+-			dev_err(dev, "%s: rk_vendor_write eth mac address failed (%d)\n",
++			dev_dbg(dev, "%s: rk_vendor_write eth mac address failed (%d)\n",
+ 				__func__, ret);
+ 
+ 		ret = rk_vendor_read(LAN_MAC_ID, ethaddr, ETH_ALEN * MAX_ETH);
+ 		if (ret != ETH_ALEN * MAX_ETH)
+-			dev_err(dev, "%s: id: %d rk_vendor_read eth mac address failed (%d)\n",
++			dev_dbg(dev, "%s: id: %d rk_vendor_read eth mac address failed (%d)\n",
+ 				__func__, id, ret);
+ 	} else {
+ 		memcpy(addr, &ethaddr[id * ETH_ALEN], ETH_ALEN);
+ 	}
+ 
+ out:
+-	dev_err(dev, "%s: mac address: %pM\n", __func__, addr);
++	dev_dbg(dev, "%s: mac address: %pM\n", __func__, addr);
+ }
+ 
+ static int rk_gmac_probe(struct platform_device *pdev)

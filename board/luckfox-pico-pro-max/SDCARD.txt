@@ -1,0 +1,29 @@
+Luckfox Pico Pro/Max: SD card image
+===================================
+
+Files
+  sdcard.img     Whole card: env, idblock, uboot, boot, rootfs (ext4)
+  download.bin   USB loader for erasing the NAND (runs in RAM, not written)
+  rkdeveloptool  Patched, with "el" (ERASE_LBA); needs libusb-1.0
+  SHA256SUMS     sha256sum -c SHA256SUMS
+
+Linux
+  lsblk                       # find the card, e.g. /dev/sdX
+  sudo dd if=sdcard.img of=/dev/sdX bs=1M conv=fsync status=progress
+
+Windows
+  Any raw image writer (balenaEtcher, Win32 Disk Imager, Rufus DD mode).
+
+Boot
+  Insert the card and power on.
+
+Erasing the NAND (only if the board still boots from it)
+  1. Maskrom: unplug, hold BOOT, plug USB-C, release.
+     "sudo ./rkdeveloptool ld" lists a Maskrom device (maybe needs a udev
+     rule for vendor 2207).
+  2. sudo ./rkdeveloptool db download.bin
+     sudo ./rkdeveloptool el 0 -1
+     sudo ./rkdeveloptool rd
+
+First boot
+  UART2 (ttyFIQ0) 115200 8N1, USB-C (ttyACM0) or SSH (DHCP). Login root, no password.

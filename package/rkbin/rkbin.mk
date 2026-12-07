@@ -2,7 +2,7 @@
 #
 # host-rkbin
 #
-# The RV1106 loader/TEE blobs and boot_merger from rockchip-linux/rkbin, file
+# The RV1106 loader blobs and boot_merger from rockchip-linux/rkbin, file
 # by file (the repo is ~150 MB). external.mk copies them to ../rkbin for fit.sh.
 #
 ################################################################################
@@ -17,7 +17,6 @@ HOST_RKBIN_FILES = \
 	bin/rv11/rv1106_ddr_924MHz_v1.16.bin \
 	bin/rv11/rv1106_usbplug_v1.09.bin \
 	bin/rv11/rv1106_spl_v1.03.bin \
-	bin/rv11/rv1106_tee_ta_v1.14.bin \
 	tools/boot_merger \
 	tools/ddrbin_tool.py
 HOST_RKBIN_EXTRA_DOWNLOADS = \
@@ -33,8 +32,11 @@ define HOST_RKBIN_EXTRACT_CMDS
 	chmod 0755 $(@D)/tools/boot_merger
 endef
 
-# Silence the DDR init blob: patch its UART off (see ddrbin_param.txt)
+# Silence the DDR init blob: patch its UART off (see ddrbin_param.txt).
+# No OP-TEE: drop TOSTA from the trust ini, so make.sh packs no tee.bin. The
+# ini stays, as fit.sh wants it for uboot.img (and its COMPRESSION=lzma).
 define HOST_RKBIN_BUILD_CMDS
+	sed -i '/^TOSTA=/d' $(@D)/RKTRUST/RV1106TOS.ini
 	$(HOST_DIR)/bin/python3 $(@D)/tools/ddrbin_tool.py rv1106 \
 		$(HOST_RKBIN_PKGDIR)/ddrbin_param.txt \
 		$(@D)/bin/rv11/rv1106_ddr_924MHz_v1.16.bin

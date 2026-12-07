@@ -1,7 +1,7 @@
 # Luckfox Pico Pro/Max minimal Buildroot
 
 BR2_EXTERNAL tree for the Luckfox Pico **Pro** (RV1106G2, 128 MB) and **Max** (RV1106G3, 256 MB): one image for
-both, booting from the 256 MB SPI NAND (Winbond W25N02KVZE) or an SD card. Buildroot 2026.02.3 (LTS), glibc
+both, booting from the 256 MB SPI NAND (Winbond W25N02KVZE) or an SD card. Buildroot 2026.11, glibc
 toolchain built by Buildroot, kernel 6.12 from `rockchip-linux`, U-Boot 2025.04 from `bleifrei/luckfox-pico-uboot`.
 
 In the image: BusyBox, Ethernet (DHCP), dropbear SSH, USB-C serial console (ACM gadget), I2C3, UART4, SD card
@@ -36,7 +36,7 @@ targets go to Buildroot. Cross compiler: `output/host/bin/arm-buildroot-linux-gn
 | `download.bin` | (RAM, USB only) | USB loader: DDR init + usbplug + SPL |
 | `env.img` | env @ 0 (256K) | U-Boot env (`mtdparts`, `sys_bootargs`, `silent`, `bootdelay`) |
 | `idblock.img` | idblock @ 256K (256K) | DDR init + SPL |
-| `uboot.img` | uboot @ 512K (512K) | U-Boot + DTB + OP-TEE (FIT, lzma) |
+| `uboot.img` | uboot @ 512K (512K) | U-Boot + DTB (FIT, lzma; no OP-TEE) |
 | `boot.img` | boot @ 1M (4M) | zImage + DTB + resource (FIT) |
 | `rootfs.ubi` | rootfs @ 5M (rest, ~251M) | UBIFS `rootfs` volume (autoresize, free-space fixup) |
 | **`flash.img`** | whole flash @ 0 | all of the above but download.bin, at their offsets, gaps 0xFF |
@@ -117,11 +117,11 @@ so an rkbin change needs `uboot-rebuild` too. Then re-flash.
 
 | Component | Source | Pin | Hash |
 |---|---|---|---|
-| Buildroot | buildroot.org tarball | 2026.02.3 (LTS) | `Makefile` (`BR_SHA256`) |
+| Buildroot | buildroot.org tarball | 2026.11 | `Makefile` (`BR_SHA256`) |
 | Kernel | `rockchip-linux/kernel` `develop-6.12` | `470f9dcc` (Linux 6.12.69) | `board/…/patches/linux/linux.hash` |
 | U-Boot | `bleifrei/luckfox-pico-uboot` `v5-rv1106` | `2032e578` (2025.04 base) | `board/…/patches/uboot/uboot.hash` |
-| rkbin | `rockchip-linux/rkbin`, 8 single files | `3e288fe8` (2026-06-26) | `package/rkbin/rkbin.hash` |
-| Kernel headers | kernel.org | 6.12.91 | `board/…/patches/linux-headers/linux-headers.hash` |
+| rkbin | `rockchip-linux/rkbin`, 7 single files | `3e288fe8` (2026-06-26) | `package/rkbin/rkbin.hash` |
+| Kernel headers | from the kernel tarball | same as kernel (6.12.69) | `board/…/patches/linux-headers/linux-headers.hash` (= `linux.hash`) |
 | rkdeveloptool | `bleifrei/rkdeveloptool` release (adds `el`) | 1.32-el | `Makefile` (`RKDEVELOPTOOL_SHA256`) |
 
 Downloads go to `dl/`, which survives deleting `buildroot-*/` and `output/` and can be copied between machines.

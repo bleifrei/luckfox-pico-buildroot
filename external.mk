@@ -5,7 +5,7 @@ LUCKFOX_DTS_NAME = rv1106g-luckfox-pico-pro-max
 
 ################################################################################
 # U-Boot: pack the Rockchip images, as `./make.sh --spl-new` (FIT):
-#   uboot.img                u-boot + dtb + OP-TEE, lzma
+#   uboot.img                u-boot + dtb, lzma
 #   rv1106_download_v*.bin   USB loader: DDR init + usbplug + SPL
 #   rv1106_idblock_v*.img    DDR init + SPL
 # fit.sh wants rkbin at ../rkbin and the cross prefix in .cc.

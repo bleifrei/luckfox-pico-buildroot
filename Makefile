@@ -12,8 +12,8 @@
 #
 # Overridable: O, BR2_DL_DIR, DEFCONFIG, RKDEVELOPTOOL.
 
-BR_VERSION   := 2026.02.3
-BR_SHA256    := 5a59e7501b0b4ec52c41f4bfa79412320e0b37eae5f719605a258e8d0c6fc7fb
+BR_VERSION   := 2026.11
+BR_SHA256    := 55ca95e9c864403ebd87e346110a68d8c079644e9922cd886872674e4797d616
 BR_TARBALL   := buildroot-$(BR_VERSION).tar.xz
 BR_URL       := https://buildroot.org/downloads/$(BR_TARBALL)
 

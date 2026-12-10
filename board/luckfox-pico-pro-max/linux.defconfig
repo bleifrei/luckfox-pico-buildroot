@@ -47,12 +47,8 @@ CONFIG_MTD=y
 CONFIG_MTD_CMDLINE_PARTS=y
 # CONFIG_MTD_OF_PARTS is not set
 CONFIG_MTD_SPI_NAND=y
-CONFIG_MTD_SPI_NOR=y
-# CONFIG_MTD_SPI_NOR_USE_4K_SECTORS is not set
 CONFIG_MTD_SPI_NOR_MISC=y
 CONFIG_MTD_UBI=y
-CONFIG_OF_OVERLAY=y
-CONFIG_BLK_DEV_LOOP=y
 CONFIG_NETDEVICES=y
 # CONFIG_NET_CORE is not set
 # CONFIG_NET_VENDOR_ALACRITECH is not set
@@ -144,7 +140,6 @@ CONFIG_PL330_DMA=y
 # CONFIG_ARM_ARCH_TIMER_EVTSTREAM is not set
 # CONFIG_IOMMU_SUPPORT is not set
 CONFIG_CPU_RV1106=y
-CONFIG_ROCKCHIP_AMP=y
 CONFIG_ROCKCHIP_CPUINFO=y
 CONFIG_ROCKCHIP_IOMUX=y
 CONFIG_ROCKCHIP_PVTM=y
@@ -158,7 +153,6 @@ CONFIG_RK_CONSOLE_THREAD=y
 CONFIG_FIQ_DEBUGGER_FIQ_GLUE=y
 CONFIG_ROCKCHIP_NPOR_POWERGOOD=y
 CONFIG_EXTCON=y
-CONFIG_IIO=y
 CONFIG_PHY_ROCKCHIP_INNO_USB2=y
 CONFIG_NVMEM_ROCKCHIP_OTP=y
 # CONFIG_DNOTIFY is not set
@@ -167,28 +161,21 @@ CONFIG_UBIFS_FS=y
 CONFIG_UBIFS_FS_ADVANCED_COMPR=y
 # CONFIG_UBIFS_FS_ZSTD is not set
 # CONFIG_CRYPTO_HW is not set
-# CONFIG_XZ_DEC_X86 is not set
-# CONFIG_XZ_DEC_POWERPC is not set
-# CONFIG_XZ_DEC_SPARC is not set
 CONFIG_PRINTK_TIME=y
 # CONFIG_DEBUG_MISC is not set
 # CONFIG_SLUB_DEBUG is not set
-# CONFIG_SCHED_DEBUG is not set
 # CONFIG_FTRACE is not set
 # CONFIG_RUNTIME_TESTING_MENU is not set
 
 # --- Decisions on top of the trimmed Luckfox base (see README.md) ---
 
-# Kept against the trim: /proc/config.gz, OTP (cpuinfo), SD card filesystems.
-CONFIG_IKCONFIG=y
-CONFIG_IKCONFIG_PROC=y
-CONFIG_NVMEM_ROCKCHIP_OTP=y
+# Kept against the trim: SD card filesystems.
 CONFIG_EXT4_FS=y
 CONFIG_VFAT_FS=y
 CONFIG_NLS_CODEPAGE_437=y
 CONFIG_NLS_ISO8859_1=y
 
-# Fail the build on compiler warnings (builds clean with gcc 14.3.0).
+# Fail the build on compiler warnings (builds clean with gcc 15.3.0).
 CONFIG_WERROR=y
 
 # The board's NAND (W25N02KVZE), explicit so it can't be dropped.
@@ -202,7 +189,6 @@ CONFIG_ROCKCHIP_OPP=y
 
 # USB device only; no Android gadget uevents.
 CONFIG_USB_DWC3_GADGET=y
-# CONFIG_USB_CONFIGFS_UEVENT is not set
 
 # Rockchip MTD vendor storage wants a "vnvm" partition and defers forever.
 # CONFIG_ROCKCHIP_MTD_VENDOR_STORAGE is not set
@@ -216,76 +202,24 @@ CONFIG_DEBUG_INFO_NONE=y
 # CONFIG_SERIO is not set
 # CONFIG_WIRELESS is not set
 # CONFIG_WLAN is not set
-# CONFIG_MODULES is not set
 # CONFIG_SWAP is not set
-# CONFIG_BLK_DEV_INITRD is not set
-# CONFIG_BLK_DEV_RAM is not set
 
 # Unused drivers and interfaces on this board.
-# CONFIG_USB_GADGETFS is not set
-# CONFIG_I2C_GPIO is not set
-# CONFIG_SPI_SLAVE is not set
-# CONFIG_HID_SUPPORT is not set
 # CONFIG_LEGACY_TIOCSTI is not set
-# CONFIG_REGULATOR_GPIO is not set
-# CONFIG_POWER_SUPPLY is not set
 # CONFIG_FW_LOADER is not set
-# CONFIG_MTD_BLOCK is not set
-# CONFIG_MTD_UBI_BLOCK is not set
-# CONFIG_MTD_SPI_NOR is not set
-# CONFIG_BLK_DEV_LOOP is not set
-# CONFIG_IIO is not set
 # CONFIG_DEVPORT is not set
 # CONFIG_SERIAL_8250_16550A_VARIANTS is not set
-# CONFIG_PHY_ROCKCHIP_MIPI_RX is not set
-# CONFIG_OF_OVERLAY is not set
-# CONFIG_ROCKCHIP_AMP is not set
-# CONFIG_PWM is not set
-# CONFIG_STAGING is not set
-# CONFIG_CMA is not set
 # CONFIG_DMABUF_CACHE is not set
-# CONFIG_GPIO_SYSFS is not set
 # CONFIG_GPIO_CDEV_V1 is not set
 
 # Unused kernel features.
 # CONFIG_KALLSYMS is not set
-# CONFIG_SYSVIPC is not set
 # CONFIG_HARDEN_BRANCH_PREDICTOR is not set
 # CONFIG_HARDEN_BRANCH_HISTORY is not set
-# CONFIG_KSM is not set
 # CONFIG_SECCOMP is not set
 # CONFIG_KUSER_HELPERS is not set
 # CONFIG_COREDUMP is not set
-# CONFIG_CGROUPS is not set
 # CONFIG_LDISC_AUTOLOAD is not set
 # CONFIG_IOSCHED_BFQ is not set
 # CONFIG_UBIFS_FS_ZLIB is not set
 # CONFIG_UBIFS_FS_XATTR is not set
-
-# No debugfs or procfs debug files.
-# CONFIG_DEBUG_FS is not set
-# CONFIG_COMMON_CLK_PROCFS is not set
-# CONFIG_RK_MEMBLOCK_PROCFS is not set
-
-# Added by later vendor configs; off.
-# CONFIG_IP_ADVANCED_ROUTER is not set
-# CONFIG_IPV6_ROUTER_PREF is not set
-# CONFIG_IPV6_OPTIMISTIC_DAD is not set
-# CONFIG_IPV6_VTI is not set
-# CONFIG_IPV6_MULTIPLE_TABLES is not set
-# CONFIG_IPV6_MROUTE is not set
-# CONFIG_MPTCP is not set
-# CONFIG_NETFILTER is not set
-# CONFIG_IP_SET is not set
-# CONFIG_BLK_DEV_NBD is not set
-# CONFIG_CDROM_PKTCDVD is not set
-# CONFIG_WIREGUARD is not set
-# CONFIG_VETH is not set
-# CONFIG_U_SERIAL_CONSOLE is not set
-# CONFIG_USB_CONFIGFS_SERIAL is not set
-# CONFIG_USB_CONFIGFS_NCM is not set
-# CONFIG_USB_CONFIGFS_ECM is not set
-# CONFIG_USB_CONFIGFS_ECM_SUBSET is not set
-# CONFIG_USB_CONFIGFS_EEM is not set
-# CONFIG_USB_CONFIGFS_F_MIDI is not set
-# CONFIG_USB_CONFIGFS_F_PRINTER is not set

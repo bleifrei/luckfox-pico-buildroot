@@ -39,7 +39,7 @@ BR_MAKE := $(MAKE) -C $(BR_DIR) O=$(O) BR2_EXTERNAL=$(TOPDIR)
 
 .DEFAULT_GOAL := all
 .PHONY: all buildroot-source distclean-buildroot help-wrapper flash flash-bundle sd-card-bundle \
-	menuconfig savedefconfig rkdeveloptool clean distclean
+	rkdeveloptool clean distclean
 
 # Download, verify and unpack Buildroot.
 $(BR2_DL_DIR)/$(BR_TARBALL):
@@ -69,13 +69,6 @@ $(TOPDIR)/configs/$(DEFCONFIG): ;
 
 all: $(O)/.config
 	$(BR_MAKE)
-
-# Buildroot's own config targets.
-menuconfig: $(O)/.config
-	$(BR_MAKE) menuconfig
-
-savedefconfig: $(O)/.config
-	$(BR_MAKE) savedefconfig
 
 flash: $(RKDEVELOPTOOL)
 	$(TOPDIR)/board/luckfox-pico-pro-max/flash.sh $(FLASH_ARGS) $(O)/images

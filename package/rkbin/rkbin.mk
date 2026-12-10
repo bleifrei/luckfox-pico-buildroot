@@ -16,7 +16,6 @@ HOST_RKBIN_FILES = \
 	RKTRUST/RV1106TOS.ini \
 	bin/rv11/rv1106_ddr_924MHz_v1.16.bin \
 	bin/rv11/rv1106_usbplug_v1.09.bin \
-	bin/rv11/rv1106_spl_v1.03.bin \
 	tools/boot_merger \
 	tools/ddrbin_tool.py
 HOST_RKBIN_EXTRA_DOWNLOADS = \
@@ -33,6 +32,7 @@ define HOST_RKBIN_EXTRACT_CMDS
 endef
 
 # Silence the DDR init blob: patch its UART off (see ddrbin_param.txt).
+# The SPL blob isn't fetched: fit.sh --spl-new packs U-Boot's own SPL.
 # No OP-TEE: drop TOSTA from the trust ini, so make.sh packs no tee.bin. The
 # ini stays, as fit.sh wants it for uboot.img (and its COMPRESSION=lzma).
 define HOST_RKBIN_BUILD_CMDS

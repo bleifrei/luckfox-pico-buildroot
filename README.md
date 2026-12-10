@@ -120,7 +120,7 @@ so an rkbin change needs `uboot-rebuild` too. Then re-flash.
 | Buildroot | buildroot.org tarball | 2026.11 | `Makefile` (`BR_SHA256`) |
 | Kernel | `rockchip-linux/kernel` `develop-6.12` | `470f9dcc` (Linux 6.12.69) | `board/…/patches/linux/linux.hash` |
 | U-Boot | `bleifrei/luckfox-pico-uboot` `v5-rv1106` | `2032e578` (2025.04 base) | `board/…/patches/uboot/uboot.hash` |
-| rkbin | `rockchip-linux/rkbin`, 7 single files | `3e288fe8` (2026-06-26) | `package/rkbin/rkbin.hash` |
+| rkbin | `rockchip-linux/rkbin`, 6 single files | `3e288fe8` (2026-06-26) | `package/rkbin/rkbin.hash` |
 | Kernel headers | from the kernel tarball | same as kernel (6.12.69) | `board/…/patches/linux-headers/linux-headers.hash` (= `linux.hash`) |
 | rkdeveloptool | `bleifrei/rkdeveloptool` release (adds `el`) | 1.32-el | `Makefile` (`RKDEVELOPTOOL_SHA256`) |
 
@@ -149,7 +149,7 @@ board/luckfox-pico-pro-max/
   patches/                    BR2_GLOBAL_PATCH_DIR: hashes, kernel patches
 ```
 
-**Toolchain and system.** Cortex-A7, NEON-VFPv4, EABIhf; glibc, gcc 14.3.0, binutils 2.44, headers 6.12, no C++;
+**Toolchain and system.** Cortex-A7, NEON-VFPv4, EABIhf; glibc, gcc 15.3.0, binutils 2.46, headers 6.12.69 (from the kernel), no C++;
 `-O3`; NLS off. Hostname `p1w`, empty root password.
 
 **Kernel.** Luckfox's `luckfox_rv1106_linux_defconfig` ported to 6.12 and trimmed to what the board uses (no
@@ -169,7 +169,7 @@ NAND driver selection (SPL must fit 160 KiB SRAM), and UART2 on M1 (`ROCKCHIP_UA
 Rockchip's `fit.sh` to make `uboot.img`, `download.bin` and `idblock.img`. ENVF passes `mtdparts` and
 `sys_bootargs` from `env.img` to the kernel.
 
-**rkbin.** `host-rkbin` fetches the RV1106 blobs and tools file by file and runs `ddrbin_tool.py` with
+**rkbin.** `host-rkbin` fetches the RV1106 blobs (DDR init, usbplug; the SPL is U-Boot's own) and tools file by file and runs `ddrbin_tool.py` with
 `ddrbin_param.txt` (`uart id=0xf`), so the DDR init blob prints nothing. Without the SPL console setup above the
 board then looks dead on UART2. Check a blob with `ddrbin_tool.py rv1106 -g out.txt <blob>` (expect `uart id=15`).
 

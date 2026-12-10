@@ -3,12 +3,6 @@
 
 G=/sys/kernel/config/usb_gadget/g1
 
-serial_number() {
-	sn=$(sed -n 's/^Serial[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo 2>/dev/null)
-	[ -n "$sn" ] || sn=$(cat /etc/machine-id 2>/dev/null)
-	echo "${sn:-0123456789}"
-}
-
 start() {
 	printf "Starting USB ACM gadget: "
 	grep -q ' /sys/kernel/config configfs ' /proc/mounts ||
@@ -27,7 +21,8 @@ start() {
 		mkdir -p "$G/strings/0x409"
 		echo "Luckfox" > "$G/strings/0x409/manufacturer"
 		echo "Pico Pro/Max ($(hostname))" > "$G/strings/0x409/product"
-		serial_number > "$G/strings/0x409/serialnumber"
+		soc-id > "$G/strings/0x409/serialnumber" ||
+			echo 0123456789 > "$G/strings/0x409/serialnumber"
 
 		mkdir -p "$G/configs/c.1/strings/0x409"
 		echo "ACM" > "$G/configs/c.1/strings/0x409/configuration"

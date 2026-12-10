@@ -1,20 +1,16 @@
 #!/bin/sh
-# Pin eth0's MAC before S40network: the first boot derives it from the current
-# (random) MAC and PREFIX and saves it to /etc/network/address.
+# Set eth0's MAC before S40network: PREFIX plus the start of a SHA-256 of the
+# SoC's unique ID (soc-id), so it is the same on every boot and survives
+# reflashing.
 
 IFACE=eth0
 PREFIX=10:DC:B6:9
-SAVED=/etc/network/address
 
 start() {
-	printf "Pinning $IFACE MAC: "
-	[ -f $SAVED ] && . $SAVED
-	if [ -z "$ADDRESS" ]; then
-		cur=$(tr a-f A-F < /sys/class/net/$IFACE/address 2>/dev/null)
-		[ -n "$cur" ] || { echo "FAIL (no $IFACE)"; return 1; }
-		ADDRESS=$PREFIX${cur:${#PREFIX}}
-		echo "ADDRESS=$ADDRESS" > $SAVED
-	fi
+	printf "Setting $IFACE MAC: "
+	id=$(soc-id) || { echo "FAIL (no OTP ID)"; return 1; }
+	h=$(printf %s "$id" | sha256sum | tr a-f A-F)
+	ADDRESS=$PREFIX${h:0:1}:${h:1:2}:${h:3:2}
 	ip link set dev $IFACE down &&
 		ip link set dev $IFACE address $ADDRESS && echo "$ADDRESS" || { echo "FAIL"; return 1; }
 }

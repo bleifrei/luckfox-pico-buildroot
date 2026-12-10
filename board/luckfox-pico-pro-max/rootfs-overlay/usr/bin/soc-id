@@ -1,0 +1,11 @@
+#!/bin/sh
+# Print the SoC's unique ID (OTP, 16 bytes at 0x0a) as 32 hex digits, the
+# same bytes rockchip-cpuinfo turns into /proc/cpuinfo's Serial. Fails if the
+# OTP is missing or reads as zeros.
+otp=$(ls /sys/bus/nvmem/devices/rockchip-otp*/nvmem 2>/dev/null | head -n 1)
+[ -n "$otp" ] || exit 1
+id=$(dd if="$otp" bs=1 skip=10 count=16 2>/dev/null | od -An -tx1 | tr -d ' \n')
+case "$id" in
+*[!0]*) echo "$id" ;;
+*) exit 1 ;;
+esac

@@ -145,7 +145,7 @@ board/luckfox-pico-pro-max/
   post-image.sh               env.img + flash.img, env-sd.img + sdcard.img
   flash.sh / FLASHING.txt     USB flashing (also in the flash bundle)
   SDCARD.txt                  SD card instructions (in the SD card bundle)
-  rootfs-overlay/             dropbear args, S30usbgadget, S35keepmac
+  rootfs-overlay/             dropbear args, S30usbgadget, S35keepmac, soc-id
   patches/                    BR2_GLOBAL_PATCH_DIR: hashes, kernel patches
 ```
 
@@ -173,10 +173,10 @@ Rockchip's `fit.sh` to make `uboot.img`, `download.bin` and `idblock.img`. ENVF 
 `ddrbin_param.txt` (`uart id=0xf`), so the DDR init blob prints nothing. Without the SPL console setup above the
 board then looks dead on UART2. Check a blob with `ddrbin_tool.py rv1106 -g out.txt <blob>` (expect `uart id=15`).
 
-**Rootfs.** UBI (PEB 128 KiB, sub-page 2048, LEB 0x1f000, lzo), one autoresize `rootfs` volume, no fastmap
-(autoresize leaves no free PEBs). Gettys on `ttyFIQ0` and `ttyGS0`; eth0 via ifupdown + udhcpc (`S35keepmac` pins
-the MAC); dropbear `-B`; USB ACM gadget `g1` (1d6b:0104). BusyBox `watchdog` pings the hardware watchdog every 5 s
-(60 s timeout).
+**Rootfs.** UBI (PEB 128 KiB, sub-page 2048, LEB 0x1f000, lzo), one autoresize `rootfs` volume, no fastmap (autoresize
+leaves no free PEBs). Gettys on `ttyFIQ0` and `ttyGS0`; eth0 via ifupdown + udhcpc (`S35keepmac` sets the MAC from the
+SoC's OTP ID, printed by `soc-id`: `10:DC:B6:9` + 20 bits of its SHA-256); dropbear `-B`; USB ACM gadget `g1`
+(1d6b:0104, serial number from `soc-id`). BusyBox `watchdog` pings the hardware watchdog every 5 s (60 s timeout).
 
 ## Known issues
 

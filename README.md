@@ -1,15 +1,15 @@
 # Luckfox Pico Pro/Max minimal Buildroot
 
 BR2_EXTERNAL tree for the Luckfox Pico **Pro** (RV1106G2, 128 MB) and **Max** (RV1106G3, 256 MB): one image for
-both, booting from the 256 MB SPI NAND (Winbond W25N02KVZE) or an SD card. Buildroot 2026.11, glibc
-toolchain built by Buildroot, kernel 6.12 from `rockchip-linux`, U-Boot 2025.04 from `bleifrei/luckfox-pico-uboot`.
+both, booting from the 256 MB SPI NAND (Winbond W25N02KVZE) or an SD card. Buildroot 2026.11, glibc toolchain
+built by Buildroot, kernel 6.12 from `rockchip-linux`, U-Boot 2025.04 from `bleifrei/luckfox-pico-uboot`.
 
 In the image: BusyBox, Ethernet (DHCP), dropbear SSH, USB-C serial console (ACM gadget), I2C3, UART4, SD card
 (ext4/vfat), hardware watchdog, bash, nano, ntp, time. No camera, NPU, video encoder, audio or display.
 
 ## Host requirements
 
-Linux x86_64, ~14 GB free disk, and the
+Linux x86_64, ~16 GB free disk, and the
 [Buildroot mandatory packages](https://buildroot.org/downloads/manual/manual.html#requirement-mandatory):
 `make gcc g++ patch perl python3 rsync bc cpio unzip wget file tar bzip2 gzip which sed`.
 Flashing needs `libusb-1.0-0`; `make rkdeveloptool` fetches the patched `rkdeveloptool`.
@@ -94,7 +94,7 @@ Slower than later boots: the first read-write mount relocates the 0xFF pages the
 5. USB-C: the host sees `ttyACM0` with a login prompt
 6. `/dev/i2c-3`, `/dev/ttyS4` exist; an SD card mounts
 7. cpufreq lists 408000–1200000; `/sys/class/thermal/thermal_zone0/temp` reads
-8. `pidof watchdog` returns a PID; `kill -STOP $(pidof watchdog)` resets the board within ~60 s
+8. `pidof watchdog` returns a PID; `kill $(pidof watchdog)` (or `kill -STOP`) resets the board within ~60 s
 
 ## Changing things
 
@@ -156,7 +156,7 @@ board/luckfox-pico-pro-max/
 camera, display, sound, WiFi, USB host, input, modules, CMA, debugfs, …), plus the USB ACM gadget. LZ4 zImage
 (fast to decompress, well within 4 MiB). Kernel patches in `patches/linux/` stop vendor drivers (dwmac-rk,
 fiq_debugger, inno-usb2) logging errors for clocks, delays and IRQs RV1106 lacks. `external.mk` drops the logo
-BMPs (they need Python 2) and builds boot.img with the kernel's `make <dts>.img BOOT_ITS=boot.its`.
+BMPs and builds boot.img with the kernel's `make <dts>.img BOOT_ITS=boot.its`.
 
 **Device tree.** Includes only `rv1106.dtsi`. Enabled: gmac, fiq-debugger (UART2), i2c3 (M1), sdmmc (card detect,
 hot-plug), USB (`peripheral`, no charger detection), rng, rtc, sfc (75 MHz quad), tsadc, uart4 (M1), watchdog.
